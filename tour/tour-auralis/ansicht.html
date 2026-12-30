@@ -134,6 +134,20 @@ body #app.ganz[data-view=room] .top{display:none}
  body .hint{top:70px;bottom:auto;left:10px;font-size:10px}
  body .room-bar{max-height:55%;overflow:auto}
  body #app .panel.on{padding:8px 10px}
+}
+/* Filmbühne, siehe auralis-film.js */
+body .filmbuehne{background:#0f1220;pointer-events:none}
+body .filmrahmen{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+body .filmrahmen #clip{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;background:none}
+body .filmrand{position:absolute;inset:-1px 0;opacity:0;background:linear-gradient(#0f1220,#0f122000 17%,#0f122000 83%,#0f1220)}
+body .filmbuehne{--oben:#147ac6;--unten:#2278bf}
+body .filmbuehne[data-haus=P]{--oben:#0275c5;--unten:#177ac7}
+body .himmel{position:absolute;inset:0;opacity:0;background:linear-gradient(var(--oben) 25%,var(--unten) 60%)}
+body .filmrahmen.weich{-webkit-mask-image:linear-gradient(transparent 1%,#000 17%,#000 83%,transparent 99%);mask-image:linear-gradient(transparent 1%,#000 17%,#000 83%,transparent 99%)}
+body .altesBild{position:absolute;inset:0;transition:opacity .42s linear}
+@media(orientation:portrait){
+ body #unitLayer,body #roomLayer{background:#0f1220}
+ body #unitLayer img{-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
 }</style></head>
 <body>
 <div id="app" data-view="tower">
@@ -206,6 +220,6 @@ body #app.ganz[data-view=room] .top{display:none}
   <div id="note" class="disclaimer"></div>
 </div>
 
-<script src="./ansicht.js"></script>
+<script src="./ansicht.js?v=85feac1b"></script>
 </body>
 </html>

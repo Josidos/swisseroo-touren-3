@@ -9,13 +9,13 @@ window.TOWER_CLIPS={A_enter:{src:"assets/clips/A_enter.mp4",rev:"assets/clips/A_
     const platz=Math.max(90,t-D.offsetHeight-48),r=Math.min(e/m,platz/u);
     return {s:r,tx:(e-r*m)/2,ty:Math.max(0,(platz-r*u)/2)}
    }
-   const n=Math.max(e/m,t/u);return{s:n,tx:(e-m*n)/2,ty:(t-u*n)/2}}const Ue="http://www.w3.org/2000/svg";for(const e of I){const t=document.createElementNS(Ue,"rect");t.setAttribute("x",U),t.setAttribute("width",K-U),t.setAttribute("y",e.y0+2),t.setAttribute("height",e.y1-e.y0-4),t.setAttribute("class","band"+(e.unit==="P"?" ph":"")),t.dataset.n=e.n,t.setAttribute("role","button"),t.setAttribute("tabindex",e.n===22?"0":"-1"),t.setAttribute("aria-label",q+" "+e.n+" \xB7 "+(e.n===33?ee:M[e.unit].name)),x.add(new Option(q+" "+e.n,String(e.n))),t.addEventListener("focus",()=>{!s.busy&&s.view==="tower"&&t.matches(":focus-visible")&&z(e)}),t.addEventListener("keydown",n=>{if(s.view!=="tower"||s.busy)return;if(n.key==="Enter"||n.key===" "){n.preventDefault(),ue(e);return}let a={ArrowUp:e.n+1,ArrowDown:e.n-1,Home:33,End:4}[n.key];if(!a)return;n.preventDefault();const i=I.find(r=>r.n===a);i&&(t.setAttribute("tabindex","-1"),i.el.setAttribute("tabindex","0"),i.el.focus({preventScroll:!0}),z(i))}),e.el=t,ne.appendChild(t)}x.onchange=()=>{const e=I.find(t=>t.n===Number(x.value));x.selectedIndex=0,e&&ue(e)};function Me(){const e=H.dataset.view,t=e==="unit",n=e==="room";T.inert=!t,D.inert=!n,D.setAttribute("aria-hidden",String(!n)),E.inert=e!=="tower",f.inert=!t,t&&(T.scrollTop=0),(t||n)&&fokusNachWechsel(e),e==="tower"&&s.floor&&x.focus({preventScroll:!0})}new MutationObserver(Me).observe(H,{attributes:!0,attributeFilter:["data-view"]}),Me();function Ie(e){const t=M[e.unit];o("#ftNum").textContent=e.n,o("#ftType").textContent=e.n===33?ee:t.name,o("#ftSpec").textContent=[t.beds+" "+xe,t.baths+" "+Le,t.size+" m\xB2"].join(" \xB7 ");const n=Ee(e.n),a=o("#ftStatus");if(a.textContent=[Ae,_e[n],Te(e)].join(" \xB7 "),a.className="pill"+(n==="ok"?"":" "+n),o("#ftEnter").textContent=c("Grundriss \xF6ffnen|Ouvrir le plan|Aprire la pianta|Open floor plan")+" \xB7 "+e.n,!X()){const i=A,r=K*i.s+i.tx+6,p=(e.y0+e.y1)/2*i.s+i.ty;V.style.left=Math.max(8,Math.min(r,innerWidth-V.offsetWidth-12))+"px",V.style.top=Math.max(90,Math.min(p,innerHeight-78))+"px"}V.inert=false,V.classList.add("on")}function z(e){s.hover!==e&&(s.hover&&s.hover.el.classList.remove("on"),s.hover=e,e?(e.el.classList.add("on"),Ie(e),se.classList.add("big")):(V.inert=true,V.classList.remove("on"),se.classList.remove("big")))}ne.addEventListener("pointermove",e=>{if(s.view!=="tower"||s.busy||e.pointerType==="touch")return;const t=+e.target.dataset?.n;z(t?I.find(n=>n.n===t):null)}),ne.addEventListener("pointerleave",e=>{e.pointerType!=="touch"&&s.view==="tower"&&z(null)}),ne.addEventListener("click",e=>{if(s.view!=="tower"||s.busy)return;const t=+e.target.dataset?.n,n=I.find(a=>a.n===t);if(!n){z(null);return}if((De||e.pointerType==="touch")&&s.hover!==n){z(n);return}ue(n)}),o("#ftEnter").addEventListener("click",()=>s.hover&&ue(s.hover));const b=e=>y||ueberspringen?Promise.resolve():new Promise(t=>{wartezeit=t;setTimeout(t,e)}),R=e=>e.classList.remove("hidden"),k=e=>e.classList.add("hidden"),Be=(e,t)=>new Promise(n=>{if(e.getAttribute("src")===t&&e.complete)return n();e.onload=()=>n(),e.onerror=()=>n(),e.src=t}),Re=e=>{const t=new Image;t.src=e};function Ke(){const e=w();Object.assign(l.style,{inset:"auto",left:e.x+"px",top:e.y+"px",width:e.w+"px",height:e.h+"px",objectFit:"fill"})}const he=new Map,G=e=>!e||y?null:(location.protocol==="file:"||navigator.vendor.startsWith("Apple")||(/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg\//.test(navigator.userAgent)))?Promise.resolve(e):(he.has(e)||he.set(e,fetch(e).then(t=>t.blob()).then(t=>URL.createObjectURL(t)).catch(()=>e)),he.get(e)),Ve=e=>{G($[`${e}_enter`]?.rev),M[e].rooms.forEach(t=>G($[`${e}_${t.id}`]?.src))};async function oe(e,t=1.2,n){if(!e||y||ueberspringen)return!1;Ke(),l.src=await Promise.race([G(e),b(4500).then(()=>e)]),l.muted=!0;if(ueberspringen)return!1;l.playbackRate=t,l.defaultPlaybackRate=t;try{await new Promise((a,i)=>{const r=setTimeout(i,9e3);l.oncanplay=()=>{clearTimeout(r),a()},l.onerror=()=>{clearTimeout(r),i()},l.load()}),l.currentTime=0;if(ueberspringen)return!1;await l.play()}catch{return!1}return R(l),n?.(),await new Promise(a=>{const i=setTimeout(()=>{l.dispatchEvent(new Event("ended"))},Math.max(9e3,1e3*(l.duration/t+4)));l.onended=()=>{clearTimeout(i),a()},l.onerror=()=>l.dispatchEvent(new Event("ended"))}),!0}const re=()=>{k(l),l.pause()};function $e(e,t,n,a){if(!e?.lead||e.from?.includes(a))return;const i=w(),r=i.w/e.w,p=e.lead.length-1,h=Math.min(p,30),P=S=>(S=Math.min(Math.max(S,0),1),S*S*(3-2*S));E.style.zIndex=2;const W=S=>{const g=S*e.fps,Q=Math.min(n?l.duration*e.fps-1-g:g,p);if(Q<0||Q>p)return;const ve=Math.floor(Q),be=Q-ve,N=e.lead[ve],we=e.lead[Math.min(ve+1,p)],ge=N[0]+(we[0]-N[0])*be,Ge=N[1]+(we[1]-N[1])*be,Ye=N[2]+(we[2]-N[2])*be;d(L,{s:t.s*ge,tx:i.x+ge*(t.tx-i.x)+Ge*r,ty:i.y+ge*(t.ty-i.y)+Ye*r}),E.style.opacity=1-P(Q/h)};let O=!1;const Z=()=>{O||(O=!0,E.style.zIndex="",E.style.opacity="",n||d(L,t))};W(l.currentTime);const J=(S,g)=>{if(!O){if(W(g?g.mediaTime:l.currentTime),l.ended||l.paused||!n&&l.currentTime*e.fps>p)return Z();l.requestVideoFrameCallback?l.requestVideoFrameCallback(J):requestAnimationFrame(J)}};l.addEventListener("ended",Z,{once:!0}),J()}let A=ie();const Y={x:0,y:0,w:m,h:u};function ce(){
+   const n=Math.max(e/m,t/u);return{s:n,tx:(e-m*n)/2,ty:(t-u*n)/2}}const Ue="http://www.w3.org/2000/svg";for(const e of I){const t=document.createElementNS(Ue,"rect");t.setAttribute("x",U),t.setAttribute("width",K-U),t.setAttribute("y",e.y0+2),t.setAttribute("height",e.y1-e.y0-4),t.setAttribute("class","band"+(e.unit==="P"?" ph":"")),t.dataset.n=e.n,t.setAttribute("role","button"),t.setAttribute("tabindex",e.n===22?"0":"-1"),t.setAttribute("aria-label",q+" "+e.n+" \xB7 "+(e.n===33?ee:M[e.unit].name)),x.add(new Option(q+" "+e.n,String(e.n))),t.addEventListener("focus",()=>{!s.busy&&s.view==="tower"&&t.matches(":focus-visible")&&z(e)}),t.addEventListener("keydown",n=>{if(s.view!=="tower"||s.busy)return;if(n.key==="Enter"||n.key===" "){n.preventDefault(),ue(e);return}let a={ArrowUp:e.n+1,ArrowDown:e.n-1,Home:33,End:4}[n.key];if(!a)return;n.preventDefault();const i=I.find(r=>r.n===a);i&&(t.setAttribute("tabindex","-1"),i.el.setAttribute("tabindex","0"),i.el.focus({preventScroll:!0}),z(i))}),e.el=t,ne.appendChild(t)}x.onchange=()=>{const e=I.find(t=>t.n===Number(x.value));x.selectedIndex=0,e&&ue(e)};function Me(){const e=H.dataset.view,t=e==="unit",n=e==="room";T.inert=!t,D.inert=!n,D.setAttribute("aria-hidden",String(!n)),E.inert=e!=="tower",f.inert=!t,t&&(T.scrollTop=0),(t||n)&&fokusNachWechsel(e),e==="tower"&&s.floor&&x.focus({preventScroll:!0})}new MutationObserver(Me).observe(H,{attributes:!0,attributeFilter:["data-view"]}),Me();function Ie(e){const t=M[e.unit];o("#ftNum").textContent=e.n,o("#ftType").textContent=e.n===33?ee:t.name,o("#ftSpec").textContent=[t.beds+" "+xe,t.baths+" "+Le,t.size+" m\xB2"].join(" \xB7 ");const n=Ee(e.n),a=o("#ftStatus");if(a.textContent=[Ae,_e[n],Te(e)].join(" \xB7 "),a.className="pill"+(n==="ok"?"":" "+n),o("#ftEnter").textContent=c("Grundriss \xF6ffnen|Ouvrir le plan|Aprire la pianta|Open floor plan")+" \xB7 "+e.n,!X()){const i=A,r=K*i.s+i.tx+6,p=(e.y0+e.y1)/2*i.s+i.ty;V.style.left=Math.max(8,Math.min(r,innerWidth-V.offsetWidth-12))+"px",V.style.top=Math.max(90,Math.min(p,innerHeight-78))+"px"}V.inert=false,V.classList.add("on")}function z(e){s.hover!==e&&(s.hover&&s.hover.el.classList.remove("on"),s.hover=e,e?(e.el.classList.add("on"),Ie(e),se.classList.add("big")):(V.inert=true,V.classList.remove("on"),se.classList.remove("big")))}ne.addEventListener("pointermove",e=>{if(s.view!=="tower"||s.busy||e.pointerType==="touch")return;const t=+e.target.dataset?.n;z(t?I.find(n=>n.n===t):null)}),ne.addEventListener("pointerleave",e=>{e.pointerType!=="touch"&&s.view==="tower"&&z(null)}),ne.addEventListener("click",e=>{if(s.view!=="tower"||s.busy)return;const t=+e.target.dataset?.n,n=I.find(a=>a.n===t);if(!n){z(null);return}if((De||e.pointerType==="touch")&&s.hover!==n){z(n);return}ue(n)}),o("#ftEnter").addEventListener("click",()=>s.hover&&ue(s.hover));const b=e=>y||ueberspringen?Promise.resolve():new Promise(t=>{wartezeit=t;setTimeout(t,e)}),R=e=>e.classList.remove("hidden"),k=e=>e.classList.add("hidden"),Be=(e,t)=>new Promise(n=>{if(e.getAttribute("src")===t&&e.complete)return n();e.onload=()=>n(),e.onerror=()=>n(),e.src=t}),Re=e=>{const t=new Image;t.src=e};const he=new Map,G=e=>!e||y?null:(location.protocol==="file:"||navigator.vendor.startsWith("Apple")||(/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg\//.test(navigator.userAgent)))?Promise.resolve(e):(he.has(e)||he.set(e,fetch(e).then(t=>t.blob()).then(t=>URL.createObjectURL(t)).catch(()=>e)),he.get(e)),Ve=e=>{G($[`${e}_enter`]?.rev),M[e].rooms.forEach(t=>G($[`${e}_${t.id}`]?.src))};let A=ie();const Y={x:0,y:0,w:m,h:u};function ce(){
    if(X()&&innerHeight<=650){
     const frei=Math.max(98,innerHeight-Math.min(306,innerHeight*.65)-23);
     const breite=Math.min(innerWidth*1.04,frei*m/u);
     return C(Y,{x:(innerWidth-breite)/2,y:6+(frei-breite*u/m)*.5,w:breite,h:breite*u/m});
    }
-   if(X()){const p=w(),h=Math.min(innerWidth*1.07,Math.max(120,innerHeight*.49-58)*m/u);return C(Y,{x:(innerWidth-h)/2,y:Math.max(54,(innerHeight*.49+50-h*u/m)*.5),w:h,h:h*u/m})}const e=innerWidth,t=innerHeight,n=e<=760||t<=500?e*.46+12:400,a=e-n-24,i=t-96,r=Math.min(a/m,i/(u*.8));return{s:r,tx:12+a/2-m/2*r,ty:60+i/2-u/2*r}}function le(){d(_,ce())}const fe=()=>d(_,C(Y,w()));function ze(e){j.style.setProperty("--inv",1/e.s)}async function ue(e){if(s.busy||s.view!=="tower")return;wechselStart(),s.floor=e,Ce.alt=Pe+" \xB7 "+q+" "+e.n;const t=M[e.unit];z(null),H.dataset.view="zoom";const n=motivLaden(Ce,t.img);if(!sparsam()){t.rooms.forEach(h=>Re(h.img));Ve(e.unit)};const a=C(pe(e),w());e.el.classList.add("on"),d(L,a,y?0:1100),A=a,await b(y?0:1050),e.el.classList.remove("on"),await n,fe(),Xe(e);const i=$[`${e.unit}_enter`];if(await oe(i?.src,i?.rate,()=>$e(i,a,!1,e.n)))R(f),f.style.opacity=1,k(E),re();else{const h=w(),P=C({x:0,y:0,w:m,h:u},h),W={s:P.s*1.18,tx:P.tx-m*P.s*.09,ty:P.ty-u*P.s*.09};d(_,W),f.style.transition="none",f.style.opacity=0,R(f),f.getBoundingClientRect(),f.style.transition="opacity .7s ease",f.style.opacity=1,d(_,P,y?0:1300,"var(--ease-out)"),await b(y?0:900),k(E)}const p=ce();d(_,p,y?0:900,"var(--ease)"),ze(p),H.dataset.view="unit",s.view="unit",T.classList.add("on"),T.setAttribute("aria-hidden","false"),[...j.children].forEach((h,P)=>setTimeout(()=>h.classList.add("on"),120*P)),wechselEnde()}function Xe(e){const t=M[e.unit];o("#pEyebrow").textContent=[q+" "+e.n,Ae,_e[Ee(e.n)]].join(" \xB7 "),o("#pTitle").textContent=e.n===33?ee:t.name,eckdaten(t),o("#pPrice").textContent=Te(e),o("#pCopy").textContent=t.copy;const n=o("#pRooms");n.innerHTML="",j.innerHTML="",t.rooms.forEach(a=>{const i=document.createElement("div");i.className="dot",i.style.left=a.x/100*m+"px",i.style.top=a.y/100*u+"px",i.innerHTML=`<button type="button" aria-label="${a.name}"><i></i></button><span class="dl">${a.name}</span>`,i.querySelector("button").addEventListener("click",()=>ye(a)),j.appendChild(i);const r=document.createElement("button");r.type="button",r.textContent=a.name,r.addEventListener("click",()=>ye(a)),r.addEventListener("pointerenter",()=>i.classList.add("hot")),r.addEventListener("pointerleave",()=>i.classList.remove("hot")),n.appendChild(r)}),requestAnimationFrame(de)}function de(){ze(s.view==="zoom"?C(Y,w()):ce())}async function ye(e,t=!1){if(s.busy)return;wechselStart();const n=s.floor,a=M[n.unit],i=motivLaden(ke,e.img);if(s.room=e,ke.alt=e.name,G($[`${n.unit}_${e.id}`]?.rev),T.classList.remove("on"),T.setAttribute("aria-hidden","true"),D.classList.remove("on"),[...j.children].forEach(p=>p.classList.remove("on")),de(),t)await i,d(B,ae());else{await i;const p=$[`${n.unit}_${e.id}`],h=p?.src;if(h&&!y&&(fe(),_.style.transition="transform .6s var(--ease)",await b(600)),await oe(h,p?.rate))d(B,C({x:0,y:0,w:m,h:u},w())),v.style.transition="none",v.style.opacity=1,R(v),k(f),re(),B.getBoundingClientRect(),d(B,ae(),700,"var(--ease-out)");else{const W=ce(),O=2.6,Z=e.x/100*m,J=e.y/100*u,S={s:W.s*O,tx:innerWidth/2-Z*W.s*O,ty:innerHeight/2-J*W.s*O};d(_,S,y?0:1e3);const g=ae();d(B,{s:g.s*1.12,tx:g.tx-m*g.s*.06,ty:g.ty-u*g.s*.06}),await b(y?0:550),v.style.transition="opacity .6s ease",v.style.opacity=0,R(v),v.getBoundingClientRect(),v.style.opacity=1,d(B,g,y?0:1400,"var(--ease-out)"),await b(y?0:650),k(f),le()}}o("#rbFloor").textContent=q+" "+n.n+" \xB7 "+(n.n===33?ee:a.name),o("#rbRoom").textContent=e.name;const r=o("#rbChips");r.innerHTML="",a.rooms.forEach(p=>{const h=document.createElement("button");h.type="button",h.textContent=p.name,p===e&&h.setAttribute("aria-current","true"),h.addEventListener("click",()=>p!==s.room&&ye(p,!0)),r.appendChild(h)}),D.classList.add("on"),H.classList.contains("ganz")&&d(B,ae()),D.setAttribute("aria-hidden","false"),H.dataset.view="room",s.view="room",wechselEnde()}async function We(){if(!s.busy){if(wechselStart(),s.view==="room"){const e=s.floor,t=s.room;D.classList.remove("on");const n=$[`${e.unit}_${t.id}`]?.rev;n&&!y?(fe(),d(B,C(Y,w()),500),await b(480),await oe(n,1.5)?(R(f),k(v),re()):(R(f),k(v)),le(),_.style.transition="transform .9s var(--ease)"):(le(),f.style.transition="none",f.style.opacity=1,R(f),v.style.transition="opacity .6s ease",v.style.opacity=0,await b(600),k(v)),H.dataset.view="unit",s.view="unit",T.classList.add("on"),T.setAttribute("aria-hidden","false"),[...j.children].forEach((a,i)=>setTimeout(()=>{a.classList.add("on"),de()},100*i))}else if(s.view==="unit"){const e=s.floor;T.classList.remove("on"),T.setAttribute("aria-hidden","true"),[...j.children].forEach(i=>i.classList.remove("on"));const t=$[`${e.unit}_enter`],n=t?.rev;n&&!y&&(d(_,C(Y,w()),700),await b(700)),A=C(pe(e),w()),d(L,A),n&&!y&&(E.style.opacity=0),R(E);const a=n&&await oe(n,1.5,()=>$e(t,A,!0,e.n));E.style.opacity="",a?(k(f),re()):(f.style.transition="opacity .6s ease",f.style.opacity=0,await b(600),k(f)),A=ie(),d(L,A,y?0:1200),await b(y?0:1200),H.dataset.view="tower",s.view="tower"}wechselEnde()}}document.addEventListener("click",e=>{const t=e.target.closest("[data-action]");t&&(e.preventDefault(),t.dataset.action==="back"&&We(),t.dataset.action==="inquire"&&kontaktOeffnen())}),addEventListener("keydown",e=>{e.key==="Escape"&&!auswahl.open&&!e.defaultPrevented&&(s.busy?sprung():s.view==="tower"?z(null):We())}),addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;se.style.transform=`translate3d(${e.clientX}px, ${e.clientY}px, 0)`;const t=e.target.closest(".dot button, button, a, .band");se.classList.toggle("big",!!t)});function Fe(){Ne(),s.view==="tower"?(A=ie(),d(L,A)):s.floor&&(A=C(pe(s.floor),w()),d(L,A)),le(),de(),s.view==="room"&&d(B,ae()),s.hover&&Ie(s.hover)}// Ergänzt den Player. Wohnungstyp, Status und Betrag stammen immer aus dem
+   if(X()){const p=w(),h=Math.min(innerWidth*1.07,Math.max(120,innerHeight*.49-58)*m/u);return C(Y,{x:(innerWidth-h)/2,y:Math.max(54,(innerHeight*.49+50-h*u/m)*.5),w:h,h:h*u/m})}const e=innerWidth,t=innerHeight,n=e<=760||t<=500?e*.46+12:400,a=e-n-24,i=t-96,r=Math.min(a/m,i/(u*.8));return{s:r,tx:12+a/2-m/2*r,ty:60+i/2-u/2*r}}function le(){d(_,ce())}const fe=()=>d(_,C(Y,w()));function ze(e){j.style.setProperty("--inv",1/e.s)}async function ue(e){if(s.busy||s.view!=="tower")return;wechselStart(),s.floor=e,Ce.alt=Pe+" \xB7 "+q+" "+e.n;const t=M[e.unit];z(null),H.dataset.view="zoom";const n=motivLaden(Ce,t.img);if(!sparsam()){t.rooms.forEach(h=>Re(h.img));Ve(e.unit)};const a=C(pe(e),turmFeld(e)),los=X()?420:1100;e.el.classList.add("on"),d(L,a,y?0:los),A=a;const bereit=b(y?0:los-30).then(()=>n).then(()=>{e.el.classList.remove("on"),fe(),Xe(e)});const i=$[`${e.unit}_enter`];const lief=await oe(i?.src,i?.rate,()=>$e(i,a,!1,e),"auf",e,bereit);await bereit;if(lief)f.style.transition="none",R(f),f.style.opacity=1,k(E),await re();else{const h=w(),P=C({x:0,y:0,w:m,h:u},h),W={s:P.s*1.18,tx:P.tx-m*P.s*.09,ty:P.ty-u*P.s*.09};d(_,W),f.style.transition="none",f.style.opacity=0,R(f),f.getBoundingClientRect(),f.style.transition="opacity .7s ease",f.style.opacity=1,d(_,P,y?0:1300,"var(--ease-out)"),await b(y?0:900),k(E)}const p=ce();d(_,p,y?0:900,"var(--ease)"),ze(p),H.dataset.view="unit",s.view="unit",T.classList.add("on"),T.setAttribute("aria-hidden","false"),[...j.children].forEach((h,P)=>setTimeout(()=>h.classList.add("on"),120*P)),wechselEnde()}function Xe(e){const t=M[e.unit];o("#pEyebrow").textContent=[q+" "+e.n,Ae,_e[Ee(e.n)]].join(" \xB7 "),o("#pTitle").textContent=e.n===33?ee:t.name,eckdaten(t),o("#pPrice").textContent=Te(e),o("#pCopy").textContent=t.copy;const n=o("#pRooms");n.innerHTML="",j.innerHTML="",t.rooms.forEach(a=>{const i=document.createElement("div");i.className="dot",i.style.left=a.x/100*m+"px",i.style.top=a.y/100*u+"px",i.innerHTML=`<button type="button" aria-label="${a.name}"><i></i></button><span class="dl">${a.name}</span>`,i.querySelector("button").addEventListener("click",()=>ye(a)),j.appendChild(i);const r=document.createElement("button");r.type="button",r.textContent=a.name,r.addEventListener("click",()=>ye(a)),r.addEventListener("pointerenter",()=>i.classList.add("hot")),r.addEventListener("pointerleave",()=>i.classList.remove("hot")),n.appendChild(r)}),requestAnimationFrame(de)}function de(){ze(s.view==="zoom"?C(Y,w()):ce())}async function ye(e,t=!1){if(s.busy)return;wechselStart();const n=s.floor,a=M[n.unit],i=t?raumWechsel(e.img):motivLaden(ke,e.img);if(s.room=e,ke.alt=e.name,G($[`${n.unit}_${e.id}`]?.rev),T.classList.remove("on"),T.setAttribute("aria-hidden","true"),D.classList.remove("on"),[...j.children].forEach(p=>p.classList.remove("on")),de(),t)await i,d(B,ae());else{await i;const p=$[`${n.unit}_${e.id}`],h=p?.src;if(h&&!y&&(fe(),_.style.transition="transform .6s var(--ease)"),await oe(h,p?.rate,void 0,"rein",null,b(600)))d(B,ae()),v.style.transition="none",v.style.opacity=1,R(v),k(f),await re();else{const W=ce(),O=2.6,Z=e.x/100*m,J=e.y/100*u,S={s:W.s*O,tx:innerWidth/2-Z*W.s*O,ty:innerHeight/2-J*W.s*O};d(_,S,y?0:1e3);const g=ae();d(B,{s:g.s*1.12,tx:g.tx-m*g.s*.06,ty:g.ty-u*g.s*.06}),await b(y?0:550),v.style.transition="opacity .6s ease",v.style.opacity=0,R(v),v.getBoundingClientRect(),v.style.opacity=1,d(B,g,y?0:1400,"var(--ease-out)"),await b(y?0:650),k(f),le()}}o("#rbFloor").textContent=q+" "+n.n+" \xB7 "+(n.n===33?ee:a.name),o("#rbRoom").textContent=e.name;const r=o("#rbChips");r.innerHTML="",a.rooms.forEach(p=>{const h=document.createElement("button");h.type="button",h.textContent=p.name,p===e&&h.setAttribute("aria-current","true"),h.addEventListener("click",()=>p!==s.room&&ye(p,!0)),r.appendChild(h)}),D.classList.add("on"),H.classList.contains("ganz")&&d(B,ae()),D.setAttribute("aria-hidden","false"),H.dataset.view="room",s.view="room",wechselEnde()}async function We(){if(!s.busy){if(wechselStart(),s.view==="room"){const e=s.floor,t=s.room;D.classList.remove("on");const n=$[`${e.unit}_${t.id}`]?.rev;n&&!y?(fe(),await oe(n,1.5,void 0,"raus")?(f.style.transition="none",f.style.opacity=1,R(f),k(v),await re()):(R(f),k(v)),le(),_.style.transition="transform .9s var(--ease)"):(le(),f.style.transition="none",f.style.opacity=1,R(f),v.style.transition="opacity .6s ease",v.style.opacity=0,await b(600),k(v)),H.dataset.view="unit",s.view="unit",T.classList.add("on"),T.setAttribute("aria-hidden","false"),[...j.children].forEach((a,i)=>setTimeout(()=>{a.classList.add("on"),de()},100*i))}else if(s.view==="unit"){const e=s.floor;T.classList.remove("on"),T.setAttribute("aria-hidden","true"),[...j.children].forEach(i=>i.classList.remove("on"));const t=$[`${e.unit}_enter`],n=t?.rev;let bereit;n&&!y&&(d(_,C(Y,w()),700),bereit=b(700)),A=C(pe(e),turmFeld(e)),d(L,A),n&&!y&&(E.style.opacity=0),R(E);const a=n&&await oe(n,1.5,()=>$e(t,A,!0,e),"zu",e,bereit);E.style.opacity="",a?(k(f),await re()):(f.style.transition="opacity .6s ease",f.style.opacity=0,await b(600),k(f)),bereit=schlussfahrt(A,A=ie()),d(L,A,bereit),await b(bereit),H.dataset.view="tower",s.view="tower"}wechselEnde()}}document.addEventListener("click",e=>{const t=e.target.closest("[data-action]");t&&(e.preventDefault(),t.dataset.action==="back"&&We(),t.dataset.action==="inquire"&&kontaktOeffnen())}),addEventListener("keydown",e=>{e.key==="Escape"&&!auswahl.open&&!e.defaultPrevented&&(s.busy?sprung():s.view==="tower"?z(null):We())}),addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;se.style.transform=`translate3d(${e.clientX}px, ${e.clientY}px, 0)`;const t=e.target.closest(".dot button, button, a, .band");se.classList.toggle("big",!!t)});function Fe(){Ne(),s.view==="tower"?(A=ie(),d(L,A)):s.floor&&(A=C(pe(s.floor),turmFeld(s.floor)),d(L,A)),le(),de(),s.view==="room"&&d(B,ae()),s.hover&&Ie(s.hover)}// Ergänzt den Player. Wohnungstyp, Status und Betrag stammen immer aus dem
 // gelieferten Datenmodell. Die URL enthält nur Geschoss und ggf. Raum.
 const projekt='tour-auralis';
 const zahlen=[xe,Le,'m²'].map(text=>{
@@ -68,6 +68,192 @@ function element(tag,ort,name,klasse){
  if(name)el.textContent=name;
  if(klasse)el.className=klasse;
  ort.append(el);return el;
+}
+// Filmbühne: Turm, Film, Grundriss und Raum behalten beim Übergang dieselbe
+// Lage. Im Hochformat wächst oder schrumpft der Film, statt als Streifen
+// aufzuspringen. Stillstand am Anfang und Ende der Filme wird übersprungen.
+const FILM={
+ A_enter:{ende:3.95,ab:1.2,nacht:[2.3,3.35]},P_enter:{ende:4.42,ab:.7,nacht:[1.7,2.8]},A_bath:{ende:4.25,ab:.85},
+ P_bath:{ende:2.3,ab:1.45},P_great:{ende:4.2,ab:.95},P_kitchen:{ende:3.8,ab:1.3}
+};
+const buehne=element('div',H,null,'layer filmbuehne hidden');
+H.insertBefore(buehne,l);
+const himmel=element('div',buehne,null,'himmel');
+const rahmen=element('div',buehne,null,'filmrahmen');
+rahmen.append(l);l.className='';l.removeAttribute('style');
+const rand=element('div',rahmen,null,'filmrand');
+// Neben dem Turm bleibt der Abendhimmel stehen, bis es im Film dunkel wird.
+function abend(an,ms=0,warten=0){
+ himmel.style.transition=ms?`opacity ${ms}ms linear ${warten}ms`:'none';himmel.style.opacity=X()?an:0;
+}
+const feldVon=t=>({x:t.tx,y:t.ty,w:m*t.s,h:u*t.s});
+const raumFeld=()=>feldVon(ae());
+// Im Hochformat bleibt der Turm so breit, wie er gerade dasteht.
+function turmFeld(e){
+ const f=w();if(!X())return f;
+ const t=ie(),k=Math.min(1.8,Math.max(1,t.s*1700/f.w)),b=f.w*k,h=f.h*k;
+ const oben=t.ty+pe(e).y*t.s;
+ return {x:(innerWidth-b)/2,y:Math.min(oben,innerHeight-h),w:b,h};
+}
+let grund=null;
+function buehnenLage(feld,ms=0,warten=0,kurve='cubic-bezier(.45,.05,.3,1)'){
+ const t=C({x:0,y:0,w:grund.w,h:grund.h},feld);
+ rahmen.style.transition=ms?`transform ${ms}ms ${kurve} ${warten}ms`:'none';
+ rahmen.style.transform=`translate3d(${t.tx}px,${t.ty}px,0) scale(${t.s})`;
+}
+function kante(zu,ms=0,warten=0){
+ rand.style.transition=ms?`opacity ${ms}ms linear ${warten}ms`:'none';
+ rand.style.opacity=X()?zu:0;
+}
+const gleich=(a,b)=>Math.abs(a.w-b.w)<2&&Math.abs(a.y-b.y)<2;
+// Der wahrscheinlich nächste Film steht schon auf seinem ersten Bild bereit,
+// damit nach dem Antippen sofort etwas passiert.
+let vorrat=null;
+async function filmVorbereiten(){
+ vorrat=null;
+ if(y||langsam()||s.view==='tower'||!s.floor)return;
+ const haus=s.floor.unit,rueck=s.view==='room'||vorher==='room';
+ const film=$[`${haus}_${s.view==='room'?s.room.id:rueck?'enter':M[haus].rooms[0].id}`],url=rueck?film?.rev:film?.src;
+ if(!url)return;
+ const wunsch=vorrat={url,fertig:false,da:null};let melden;
+ // Erst laden, wenn die Knöpfe eingeblendet sind.
+ await new Promise(r=>setTimeout(r,900));
+ if(vorrat!==wunsch||s.busy)return;
+ const quelle=await Promise.race([G(url),b(9000).then(()=>url)]);
+ if(vorrat!==wunsch||s.busy)return;
+ l.oncanplaythrough=l.oncanplay=l.onerror=null;
+ wunsch.da=new Promise(r=>melden=(gut=true)=>{wunsch.fertig=gut;r()});
+ l.muted=true;l.src=quelle;
+ const name=url.split('/').pop().replace('.mp4','').replace('_rev',''),ab=rueck?FILM[name]?.ab||0:0;
+ l.onerror=()=>{l.onerror=null;melden(false)};
+ l.onloadeddata=()=>{
+  l.onloadeddata=null;
+  if(!ab)return melden();
+  l.onseeked=()=>{l.onseeked=null;melden()};l.currentTime=ab;
+ };
+ l.load();
+}
+// art: 'auf' (Turm zu Grundriss), 'zu' (zurück), 'rein' und 'raus' (Raum)
+async function oe(url,rate=1.2,start,art,etage,bereit){
+ if(!url||y||ueberspringen)return false;
+ const name=url.split('/').pop().replace('.mp4','').replace('_rev',''),daten=FILM[name]||{};
+ const rueck=art==='zu'||art==='raus',ab=rueck?daten.ab||0:0;
+ grund=w();
+ Object.assign(rahmen.style,{width:grund.w+'px',height:grund.h+'px'});
+ // Lädt er gerade noch, wird darauf gewartet statt neu begonnen.
+ const wunsch=vorrat;
+ if(wunsch?.url===url&&wunsch.da&&!wunsch.fertig)await Promise.race([wunsch.da,b(1000)]);
+ const steht=wunsch?.url===url&&wunsch.fertig&&l.readyState>2&&!l.error;
+ vorrat=null;l.onloadeddata=l.onseeked=l.onerror=null;
+ if(!steht)l.src=await Promise.race([G(url),b(4500).then(()=>url)]);
+ l.muted=true;
+ if(ueberspringen)return false;
+ l.playbackRate=l.defaultPlaybackRate=rate;
+ try{
+  if(!steht)await new Promise((ja,nein)=>{
+   let knapp;const uhr=setTimeout(nein,9000),gut=()=>{clearTimeout(uhr);clearTimeout(knapp);ja()};
+   l.oncanplaythrough=gut;
+   // Safari meldet canplaythrough manchmal erst nach dem Start.
+   l.oncanplay=()=>{knapp??=setTimeout(gut,1500)};
+   l.onerror=()=>{clearTimeout(uhr);clearTimeout(knapp);nein()};
+   l.load();
+  });
+  if(ab&&!steht){
+   const da=new Promise(r=>{l.onseeked=r;setTimeout(r,700)});
+   l.currentTime=ab;await da;
+  }
+  await bereit;
+  if(ueberspringen)return false;
+  await l.play();
+  // Erst zeigen, wenn wirklich ein Bild steht, sonst blitzt der Grund auf.
+  await new Promise(r=>{const n=setTimeout(r,250);l.requestVideoFrameCallback?.(()=>{clearTimeout(n);r()})});
+ }catch{return false}
+ if(ueberspringen)return false;
+ const schluss=!rueck&&daten.ende||l.duration,dauer=(schluss-l.currentTime)/rate*1000;
+ const klein=w(),turm=etage?turmFeld(etage):klein,raum=raumFeld();
+ const vorlauf=1540/rate;
+ // Vor dem Himmel laufen die Filmränder durchsichtig aus, so passt jede Farbe.
+ rahmen.classList.toggle('weich',X()&&(art==='auf'||art==='zu'));
+ if(art==='auf'){buehnenLage(turm);kante(0)}
+ else if(art==='zu'){buehnenLage(klein);kante(0)}
+ else if(art==='rein'){buehnenLage(klein);kante(1)}
+ else{buehnenLage(raum);kante(gleich(raum,klein)||H.classList.contains('ganz')?1:0)}
+ abend(art==='auf'?1:0);buehne.dataset.haus=name[0];
+ buehne.style.transition='none';buehne.style.opacity=1;R(buehne);rahmen.getBoundingClientRect();
+ if(art==='auf'&&!gleich(turm,klein))buehnenLage(klein,dauer-vorlauf*.85,vorlauf*.85);
+ if(art==='zu'&&!gleich(turm,klein))buehnenLage(turm,Math.max(500,dauer-vorlauf*1.1));
+ if(art==='rein'&&!gleich(raum,klein)){
+  buehnenLage(raum,dauer*.86,dauer*.14);if(!H.classList.contains('ganz'))kante(0,dauer*.2,dauer*.78);
+ }
+ if(art==='raus'&&!gleich(raum,klein)){buehnenLage(klein,dauer*.8,dauer*.1);kante(1,dauer*.16)}
+ if(daten.nacht){
+  // Rückwärts läuft dieselbe Zeit von hinten.
+  const [von,bis]=rueck?daten.nacht.map(v=>l.duration-v).reverse():daten.nacht,ms=v=>Math.max(0,(v-l.currentTime)/rate*1000);
+  abend(rueck?1:0,ms(bis)-ms(von),ms(von));
+ }
+ start?.();
+ await new Promise(fertig=>{
+  let lauf;const uhr=setTimeout(aus,Math.max(9000,dauer+4000));
+  function aus(){clearTimeout(uhr);cancelAnimationFrame(lauf);l.onended=l.onerror=null;fertig()}
+  const schau=()=>{if(l.currentTime>=schluss-.02)return aus();lauf=requestAnimationFrame(schau)};
+  l.onended=aus;l.onerror=()=>l.dispatchEvent(new Event('ended'));
+  if(schluss<l.duration)schau();
+ });
+ return true;
+}
+// Das darunter bereitstehende Bild weich übernehmen.
+async function re(){
+ buehne.style.transition='opacity .28s linear';buehne.style.opacity=0;
+ await b(290);
+ k(buehne);buehne.style.opacity='';l.pause();
+}
+// Das Turmbild folgt den ersten Filmbildern und blendet dabei aus. Danach
+// bleibt es weg, auch neben dem Film.
+function $e(e,t,n,etage){
+ if(!e?.lead||(!X()&&e.from?.includes(etage.n))){if(!n)k(E);else E.style.opacity='';return}
+ const i=turmFeld(etage),r=i.w/e.w,p=e.lead.length-1,h=Math.min(p,30);
+ const P=S=>(S=Math.min(Math.max(S,0),1),S*S*(3-2*S));
+ E.style.zIndex=2;
+ const setzeTurm=zeit=>{
+  const g=zeit*e.fps,Q=Math.min(n?l.duration*e.fps-1-g:g,p);
+  if(Q<0||Q>p)return;
+  const a=Math.floor(Q),teil=Q-a,N=e.lead[a],M2=e.lead[Math.min(a+1,p)];
+  const [s0,x0,y0]=N.map((v,j)=>v+(M2[j]-v)*teil);
+  d(L,{s:t.s*s0,tx:i.x+s0*(t.tx-i.x)+x0*r,ty:i.y+s0*(t.ty-i.y)+y0*r});
+  E.style.opacity=1-P(Q/h);
+ };
+ let zu=false;
+ const fertig=()=>{
+  if(zu)return;zu=true;
+  // Zurück deckt der Turm den Film schon ganz, die Bühne darf nicht nochmals aufscheinen.
+  if(n){k(f);k(buehne)}else k(E);
+  d(L,t);
+  E.style.zIndex='';E.style.opacity='';
+ };
+ const folgen=(_,bild)=>{
+  if(zu)return;
+  setzeTurm(bild?bild.mediaTime:l.currentTime);
+  if(l.ended||l.paused||(!n&&l.currentTime*e.fps>p))return fertig();
+  l.requestVideoFrameCallback?l.requestVideoFrameCallback(folgen):requestAnimationFrame(folgen);
+ };
+ l.addEventListener('ended',fertig,{once:true});folgen();
+}
+// Raum zu Raum: das alte Bild bleibt stehen, bis das neue fertig ist.
+async function raumWechsel(url){
+ const alt=ke.cloneNode();alt.removeAttribute('id');alt.alt='';alt.className='altesBild';B.append(alt);
+ await motivLaden(ke,url);await ke.decode?.().catch(()=>{});
+ if(!y&&!ueberspringen){
+  alt.getBoundingClientRect();
+  const aus=new Promise(r=>alt.addEventListener('transitionend',r,{once:true}));
+  alt.style.opacity=0;await Promise.race([aus,b(1200)]);
+ }
+ alt.remove();
+}
+function nachbarnLaden(){if(!langsam()&&s.view==='room')M[s.floor.unit].rooms.forEach(r=>{if(r!==s.room)Re(r.img)})}
+// Steht der Turm schon richtig, gibt es am Schluss nichts abzuwarten.
+function schlussfahrt(a,b){
+ const weg=Math.abs(a.tx-b.tx)+Math.abs(a.ty-b.ty)+Math.abs(a.s-b.s)*u;
+ return y||weg<3?0:X()?650:1200;
 }
 const alle=c('Alle|Tous|Tutti|All');
 const liste=element('button',o('.nav'),c('Etagenliste|Liste des étages|Elenco piani|Floor list'),'liste');
@@ -135,6 +321,8 @@ function sprung(){
  else if(l.src&&l.onerror)l.onerror();
 }
 weiter.onclick=sprung;
+// Beim Drehen passt die Lage des Films nicht mehr, darum direkt zum Ziel.
+matchMedia('(orientation:portrait)').addEventListener('change',sprung);
 function wechselStart(){
  if(!direkt&&!manuell&&langsam()){y=true;abspielen()}
  vorher=s.view;ueberspringen=false;wartezeit=null;
@@ -146,7 +334,9 @@ function adresse(){
 }
 function wechselEnde(){
  weiter.hidden=true;H.removeAttribute('aria-busy');
+ nachbarnLaden();
  s.busy=false;wartezeit=null;ueberspringen=false;H.classList.remove('direkt');
+ if(!direkt)filmVorbereiten();
  if(direkt)return;
  if(soll!==null){anwenden();return}
  const wahl=vorher==='tower'||(vorher==='unit'&&s.view==='room');
@@ -200,7 +390,7 @@ function ganz(wert){
  H.classList.toggle('ganz',wert);
  ansicht.textContent=wert?c('Füllen|Remplir|Riempi|Fill'):c('Ganzes Bild|Image entière|Immagine intera|Full image');
  ansicht.setAttribute('aria-pressed',String(wert));
- if(s.view==='room')d(B,ae());
+ if(s.view==='room')d(B,ae(),y?0:450);
 }
 ganz(false);ansicht.onclick=()=>ganz(!H.classList.contains('ganz'));
 o('#towerImg').alt=c('Verglaster Wohnturm am Wasser in der Abenddämmerung|Tour vitrée au bord de l’eau au crépuscule|Torre di vetro sul lungomare al tramonto|Glass residential tower by the water at dusk');
