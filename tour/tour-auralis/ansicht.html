@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tour Auralis · Swisseroo</title><meta name="robots" content="noindex"><style>.swnav{align-items:flex-start}.swnav button{font-family:F,Familjen,Arial,sans-serif!important;min-height:2.75rem}@media(max-width:52rem){.swnav{top:10px!important;bottom:auto!important}}</style>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./stil.css">
+<style>body #floorChoice,body button,body #pRooms button,body #rbChips button,body .ft-enter{min-height:44px;min-width:44px;box-sizing:border-box;touch-action:manipulation}
+body .nav{min-width:0}
+body #floorChoice{max-width:100%}
+body .panel.on{overscroll-behavior:contain}
+@media(max-height:440px),(max-width:430px){
+ body .rb-chips{gap:4px}body .rb-chips button{padding:4px 8px;white-space:normal}
+ body .p-rooms button{line-height:1.18}body .top{align-items:center;padding-block:4px}
+ body .brand{white-space:nowrap}
+}
+body select#floorChoice{appearance:none;-webkit-appearance:none;background-color:#111826;color:white;-webkit-text-fill-color:white;opacity:1;border:1px solid #bdd1df;line-height:1.25;padding:5px 28px 5px 10px;color-scheme:dark;cursor:pointer}body #floorChoice option{background:#111826;color:white}.nav{position:relative}body .nav:after{content:"";width:6px;height:6px;border-bottom:2px solid #fff;border-right:2px solid #fff;position:absolute;right:11px;top:calc(50% - 6px);transform:rotate(45deg);pointer-events:none}
+body select#floorChoice:focus-visible{outline:3px solid #ffc779;outline-offset:2px}</style><style>body .nav{display:flex;gap:8px}
+/* Nur die Deckkraft der Markierungen animieren. Die Trefferfläche darf
+   durch das Einblenden nicht kurzzeitig kleiner als 44 Pixel werden. */
+body #dots .dot{transform:scale(var(--inv,1));transition-property:opacity}
+/* Reserve für die interpolierte Skalierung des Grundrisses. */
+body #dots .dot button{width:48px;height:48px;left:-24px;top:-24px}
+body #dots .dot:not(.on){pointer-events:none}
+body .p-rooms button::after{margin-right:4px}
+/* Die geerbte Sichtbarkeit soll beim Öffnen sofort wechseln. Auch eine
+   sehr kurze CSS-Transition verzögert sonst den Tastaturfokus. */
+@media(prefers-reduced-motion:reduce){
+ #app,#app *,#app *::before,#app *::after{transition:none!important}
+}
+body .nav button,body .einpassen,body .sofort,body .etagen button,body .etagen select{
+ min-height:44px;min-width:44px;color:#fff;font:600 14px/1.25 var(--sans);
+ background:#101a2a;border:1px solid #a9bacf;border-radius:4px;padding:8px 13px;cursor:pointer
+}
+body .nav button{background:#fbf5e8;color:#111826}
+body .sofort{position:absolute;z-index:50;right:14px;bottom:14px}
+body .etagen{color:#fff;background:#101a2a;border:1px solid #8497ad;border-radius:7px;
+ padding:16px;margin:auto;width:min(650px,96vw);max-height:95dvh;overflow:auto}
+body .etagen[open]{display:flex;flex-direction:column}
+body .etagen::backdrop{background:#060d19bd}
+body .listenKopf,body .filter{display:flex;align-items:center;gap:12px;justify-content:space-between}
+body .listenKopf h2{margin:0;font:500 30px/1.15 var(--serif)}
+body .etagen .schliessen{font-size:25px;line-height:1;padding:6px}
+body .filter{margin-top:12px}
+body .filter label{flex:1;min-width:0;display:grid;gap:5px;font-size:13px}
+body .etagen select{font-size:16px;width:100%;padding:5px;min-width:0}
+body .etagen .zahl{margin:10px 0;font-size:14px;color:#ffdfa0}
+body .etagen .angebot{display:block;overflow:auto;min-height:85px;overscroll-behavior:contain;padding:6px}
+body .etagen .angebot button{width:100%;height:auto;min-height:48px;white-space:normal;margin:0 0 8px}
+body .etagen .angebot strong{white-space:nowrap}
+body .etagen .filme{position:absolute;right:16px;top:12px;margin-right:54px}
+body .etagen .eintrag{display:grid;grid-template-columns:1fr 2fr 1.5fr 1fr;gap:7px;text-align:left;align-items:baseline;padding:13px 10px}
+body .etagen .eintrag:hover,body .etagen .eintrag:focus-visible{background:#25374b}
+body .eintrag .ok{color:#a4ebbe}
+body .eintrag .hold{color:#ffdfa0}
+body .eintrag .sold{color:#ffb8b0}
+body .eintrag strong{font-variant-numeric:tabular-nums}
+body :focus-visible{outline:3px solid #ffe3ab;outline-offset:2px;box-shadow:0 0 0 3px #17253c}
+body .panel,body .room-bar{scroll-padding:12px 0 58px}
+body .room-bar{padding:14px;background:#0d1424ed;border:1px solid #ffffff44;border-radius:5px;gap:12px}
+body .room-bar .btn{flex:none}
+body .rb-title strong{font-size:28px}
+body .rb-chips button{font-size:12px;letter-spacing:.04em}
+body .p-actions{position:sticky;bottom:0;padding:6px 0;background:#101725;z-index:3}
+body .p-actions .btn{padding-inline:8px;min-height:44px}
+body .p-rooms button{min-height:44px}
+body #app.direkt *,body #app.einstieg *{transition:none!important;animation:none!important}
+body .disclaimer,body .hint{background:#101725e8;padding:5px 9px;font-size:12px;letter-spacing:.03em}
+body .floor-tag .ft-spec,body .floor-tag .pill{font-size:12px;letter-spacing:0}
+body .floor-tag .pill.sold{color:#ffc3c0}
+body .dot button{box-sizing:border-box}
+body #app.ganz[data-view=room] .top{display:none}
+@media(max-width:1100px){
+ body .room-bar{flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px}
+ body .rb-title{order:-1}
+ body .rb-chips{flex:1 0 100%;margin:0;justify-content:flex-start;gap:5px}
+}
+@media(max-width:760px),(orientation:portrait){
+ body .panel,body .panel.on{padding:9px 12px}
+ body .room-bar{left:10px;right:10px;bottom:10px;max-height:65%;overflow:auto}
+ body .room-bar .btn{padding:7px 8px;letter-spacing:.04em}
+ body .rb-title strong{font-size:23px}
+ body .rb-title{width:100%}
+ body .room-bar .rb-chips button{font-size:11px;letter-spacing:0;padding:5px 8px}
+ body .hint{bottom:34px}
+ body .p-specs span{font-size:10px}
+ body .p-actions{bottom:-9px}
+ body .etagen{padding:10px}
+ body .etagen .eintrag{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);font-size:13px}
+ body .etagen .eintrag span{text-align:right}
+ body .filter{gap:7px}
+ body .nav{margin-left:auto;gap:5px}
+ body .nav button{font-size:13px;padding:6px 9px}
+}
+@media(max-width:560px){
+ body .etagen .filme{position:static;display:block;margin:0 0 5px;padding:7px}
+ body .etagen .angebot button{min-height:92px;padding:9px}
+ body .etagen .eintrag span{overflow-wrap:anywhere}
+ body .etagen .eintrag strong{font-size:12px}
+ body .top .brand{display:none}
+ body .top{padding:4px 8px}
+ body .nav{width:100%;justify-content:space-between}
+ body #floorChoice{flex:0 1 auto;min-width:0;max-width:55vw;font-size:14px}
+ body .disclaimer{font-size:11px;left:10px;right:auto;max-width:calc(100% - 20px)}
+}
+@media(max-height:520px){
+ body .etagen{padding:7px 12px}
+ body .filter{margin-top:4px}
+ body .etagen .zahl{margin:5px 0}
+ body .room-bar{left:10px;right:10px;bottom:10px;padding:8px}
+ body .p-actions{bottom:-9px}
+ body .p-title{font-size:22px}
+ body .nav button{padding:6px 9px}
+}
+@media(max-width:355px){
+ body .p-actions{gap:5px}
+ body .panel.on .btn{font-size:11px;letter-spacing:0;padding:3px 6px}
+ body .panel.on .p-rooms button{padding:4px;font-size:12px}
+ body .p-specs span{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){body .hint-dot{animation:none}}
+@media(max-height:650px) and (orientation:portrait){
+ body #app .panel.on{max-height:min(306px,65%);padding:7px 10px}
+ body .p-actions{bottom:-7px}
+ body .p-price{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+ body .p-price strong{font-size:18px}
+ body .p-price span{font-size:10px}
+ body .hint{top:55px;bottom:auto;left:8px;font-size:10px}
+ body #app:not([data-view=tower]) .top{display:none}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body .hint{top:70px;bottom:auto;left:10px;font-size:10px}
+ body .room-bar{max-height:55%;overflow:auto}
+ body #app .panel.on{padding:8px 10px}
+}</style></head>
+<body>
+<div id="app" data-view="tower">
+
+  
+  <section class="layer" id="towerLayer">
+    <div class="plane" id="towerPlane">
+      <img id="towerImg" fetchpriority="high" src="klein/tower.webp" alt="Tour Auralis" draggable="false">
+      <svg id="bands" viewBox="0 0 5504 3072" preserveAspectRatio="none" role="group"></svg>
+    </div>
+  </section>
+
+  
+  <section class="layer hidden" id="unitLayer">
+    <div class="plane" id="unitPlane">
+      <img id="unitImg" alt="" draggable="false">
+      <div id="dots"></div>
+    </div>
+  </section>
+
+  
+  <section class="layer hidden" id="roomLayer">
+    <div class="plane" id="roomPlane"><img id="roomImg" alt="" draggable="false"></div>
+  </section>
+
+  <video id="clip" class="layer hidden" muted playsinline preload="auto"></video>
+  <div id="flash" class="layer"></div>
+
+  
+  <header class="top">
+ <div class="brand"><span class="word">TOUR AURALIS</span></div>
+ <nav class="nav"><select id="floorChoice"></select></nav>
+</header>
+
+  <div id="floorTag" inert class="floor-tag" aria-live="polite">
+    <div class="ft-line"></div>
+    <div class="ft-card">
+      <div class="ft-num"><span class="ft-label"></span><span id="ftNum">22</span></div>
+      <div class="ft-meta">
+        <div id="ftType" class="ft-type"></div>
+        <div id="ftSpec" class="ft-spec"></div>
+        <div id="ftStatus" class="pill"></div>
+      </div>
+      <button id="ftEnter" class="ft-enter" type="button"></button>
+    </div>
+  </div>
+
+  <div id="hint" class="hint"><span class="hint-dot"></span><span id="hintText"></span></div>
+
+  <aside id="unitPanel" class="panel" aria-hidden="true">
+    <div class="p-eyebrow" id="pEyebrow"></div>
+    <h1 class="p-title" id="pTitle"></h1>
+    <div class="p-specs" id="pSpecs"></div>
+    <div class="p-price"><span></span><strong id="pPrice"></strong></div>
+    <p class="p-copy" id="pCopy"></p>
+    <div class="p-rooms" id="pRooms"></div>
+    <div class="p-actions">
+      <button class="btn ghost" type="button" data-action="back"></button>
+      <button class="btn solid" type="button" data-action="inquire"></button>
+    </div>
+  </aside>
+
+  <div id="roomBar" class="room-bar" aria-hidden="true">
+    <button class="btn ghost" type="button" data-action="back"></button>
+    <div class="rb-title"><span id="rbFloor"></span><strong id="rbRoom"></strong></div>
+    <div class="rb-chips" id="rbChips"></div>
+  </div>
+
+  <div id="cursor" aria-hidden="true"></div>
+  <div id="note" class="disclaimer"></div>
+</div>
+
+<script src="./ansicht.js"></script>
+</body>
+</html>
