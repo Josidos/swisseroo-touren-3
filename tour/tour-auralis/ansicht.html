@@ -148,7 +148,52 @@ body .altesBild{position:absolute;inset:0;transition:opacity .42s linear}
 @media(orientation:portrait){
  body #unitLayer,body #roomLayer{background:#0f1220}
  body #unitLayer img{-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
-}</style></head>
+}</style><style>/* Übergangstaste und Bildhinweis liegen ausserhalb der Raumauswahl. */
+body #app .sofort{top:10px;bottom:auto;right:10px}
+body .bildfehler .plane{visibility:hidden}
+body .bildhilfe{
+ position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);
+ display:grid;gap:10px;text-align:center;justify-items:center;pointer-events:auto;
+ background:#101a2a;color:white;padding:12px;border-radius:5px;
+ width:max-content;max-width:84%;font:500 16px/1.3 var(--sans)
+}
+body .bildhilfe button{
+ min-height:44px;min-width:44px;color:#111826;background:#fbf5e8;
+ padding:8px 14px;border:1px solid white;border-radius:4px;
+ cursor:pointer;font:600 14px/1.25 var(--sans)
+}
+body .bildhilfe button:focus-visible{outline:3px solid #ffc779;outline-offset:3px}
+body #unitLayer .bildhilfe{left:35%}
+body #roomLayer .bildhilfe{top:34%}
+@media(orientation:portrait){
+ body #unitLayer .bildhilfe{top:27%;left:50%}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body #unitLayer .bildhilfe{left:24%;max-width:44%;top:49%}
+}
+body .geschossleiste{
+ display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));grid-column:1/-1;
+ flex:0 0 100%;width:100%;min-width:0;max-width:100%;height:96px;position:relative;
+ gap:4px;overflow:hidden auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;
+ scrollbar-width:thin;scrollbar-color:#9aa9bf #111826;touch-action:pan-y
+}
+body .geschossleiste button{
+ width:100%;height:46px;box-sizing:border-box;scroll-snap-align:start;
+ color:#fff;background:#182337;border:1px solid #8497ad;border-radius:3px;
+ font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;touch-action:pan-y;
+ cursor:pointer;padding:0
+}
+body .geschossleiste button[aria-pressed=true]{background:#ffdfa0;color:#111826;border-color:#ffdfa0}
+body .geschossleiste button:focus-visible{outline:3px solid #fff;outline-offset:-4px;box-shadow:inset 0 0 0 5px #192132}
+@media(max-height:500px) and (orientation:landscape){
+ body .floor-tag:has(.geschossleiste){left:auto!important;right:10px;bottom:8px;max-width:38%}
+ body .ft-card:has(.geschossleiste){gap:5px;padding:8px;display:grid;grid-template-columns:auto minmax(0,1fr)}
+ body .ft-card:has(.geschossleiste) .ft-enter{grid-column:1/-1}
+}
+@media(orientation:portrait){
+ body .ft-card:has(.geschossleiste){grid-template-columns:auto minmax(0,1fr)}
+}
+body #rbChips button[aria-busy=true]{color:#ffdfa0;border-color:#ffdfa0}</style></head>
 <body>
 <div id="app" data-view="tower">
 
@@ -220,6 +265,6 @@ body .altesBild{position:absolute;inset:0;transition:opacity .42s linear}
   <div id="note" class="disclaimer"></div>
 </div>
 
-<script src="./ansicht.js?v=85feac1b"></script>
+<script src="./ansicht.js?v=85feac1b&amp;wege=e70f346766"></script>
 </body>
 </html>
