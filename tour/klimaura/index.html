@@ -26,6 +26,25 @@
  const lesen=()=>erlaubt(location.hash)?location.hash:'';
  const links=()=>document.querySelectorAll('.sprachen a').forEach(a=>a.hash=lesen());
  let folge=0,kontrolle=0,warten;
+ const zeiten=[];
+ let verzug;
+ function schreiben(ort,wahl){
+   clearTimeout(verzug);
+   const jetzt=performance.now();
+   while(zeiten.length&&zeiten[0]<=jetzt-10000)zeiten.shift();
+   const rest=zeiten.length>=45?zeiten[zeiten.length-1]+250-jetzt:0;
+   if(rest>0){
+     document.querySelectorAll('.sprachen a').forEach(a=>a.hash=ort);
+     verzug=setTimeout(()=>schreiben(ort,wahl),rest+1);return;
+   }
+   if(ort!==lesen()){
+     zeiten.push(jetzt);
+     const neu=ort||location.pathname+location.search;
+     if(wahl)history.pushState(null,'',neu);else history.replaceState(null,'',neu);
+   }
+   links();
+ }
+ for(const typ of ['popstate','pagehide'])addEventListener(typ,()=>clearTimeout(verzug));
  const setzen=(h,n=folge)=>fenster.contentWindow.postMessage({projekt,setzen:h,folge:n},kind);
  addEventListener('message',e=>{
    const d=e.data;
@@ -36,10 +55,8 @@
    if('bereit'in d){
      if(kontrolle)fenster.contentWindow.postMessage({projekt,pruefung:kontrolle},kind);
      links();if(d.bereit!==lesen()||d.folge!==folge)setzen(lesen());
-   }else if(d.folge===folge&&(d.ort===''||erlaubt(d.ort))&&d.ort!==lesen()){
-     const neu=d.ort||location.pathname+location.search;
-     if(d.wahl)history.pushState(null,'',neu);else history.replaceState(null,'',neu);
-     links();
+   }else if(d.folge===folge&&(d.ort===''||erlaubt(d.ort))){
+     schreiben(d.ort,d.wahl);
    }
  });
  addEventListener('popstate',()=>{folge++;links();setzen(lesen())});

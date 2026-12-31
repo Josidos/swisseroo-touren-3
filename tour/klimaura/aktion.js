@@ -39,13 +39,24 @@
    neu.poster=alt.poster;angefordert=-1;
    s=neu;fuehrung.spieler(neu);alt.replaceWith(neu);leeren(alt);
   }
-  let angefordert=-1,versuche=0,suchlauf=0;
+  let angefordert=-1,versuche=0,suchlauf=0,wiederanlauf;
   function bildzeit(zeit){
    if(zeit!==angefordert){clearTimeout(suchlauf);suchlauf=0;angefordert=zeit;versuche=0}
    const setzen=()=>{
     suchlauf=0;
-    if(x||s.seeking||zeit!==angefordert||s.readyState<1||versuche>=2)return;
-    if(Math.abs(s.currentTime-zeit)<=(versuche ? .085 : .014))return;
+    if(x||s.seeking||zeit!==angefordert||s.readyState<1)return;
+    const bereit=wiederanlauf?.film===s&&wiederanlauf.track===h&&wiederanlauf.desired===M;
+    if(bereit&&s.readyState<2)return;
+    if(versuche>=2||Math.abs(s.currentTime-zeit)<=(versuche ? .085 : .014)){
+     if(bereit){
+      wiederanlauf=null;
+      // Nach dem Laden direkt vor play() die Startzeit ausrichten.
+      // Zeitabweichungen in WebKit sind keine Netzwerkfehler.
+      if(Math.abs(s.currentTime-zeit)>.014)s.currentTime=zeit;
+      U();
+     }
+     return;
+    }
     versuche++;s.currentTime=zeit;
    };
    if(!suchlauf){if(swBuffer)suchlauf=setTimeout(setzen,60);else setzen()}
@@ -99,18 +110,32 @@
  const hinweis=document.createElement('div');
  hinweis.className='ladestand';hinweis.setAttribute('role','status');lead.append(hinweis);
  const erneut=btn(lead,t('Erneut laden|Réessayer|Riprova|Retry'),()=>{
-  erneut.hidden=true;quelle(v,datei(lesen().track));start();
+  erneut.hidden=true;
+  const {track,desired}=lesen();
+  quelle(v,datei(track));
+  if(!desired||desired>=1){start();return}
+  wiederanlauf={film:v,track,desired};
+  H();
  });
  erneut.className='nochmal';erneut.hidden=true;
- let laden;
- function fehler(){
-  clearTimeout(laden);stop();hinweis.textContent='';erneut.hidden=false;
+ let laden,stillstand;
+ function pruefeLaden(){
+  clearTimeout(stillstand);
+  const film=v,anfang=v.currentTime;
+  stillstand=setTimeout(()=>{
+   if(v===film&&v.currentTime===anfang&&!v.error&&
+    (v.seeking||v.readyState<(lesen().live?3:2))&&(lesen().live||lesen().desired))fehler();
+  },10000);
  }
- function warte(){
+ function fehler(){
+  clearTimeout(laden);clearTimeout(stillstand);stop();hinweis.textContent='';erneut.hidden=false;
+ }
+ function warte(e){
+  if(!erneut.hidden&&(e?.type==='pause'||e?.type==='stalled'))return;
   clearTimeout(laden);
   if(v.error)return;
   erneut.hidden=true;
-  const {live,desired}=lesen();
+  const {live,desired}=lesen();pruefeLaden();
   if(!v.seeking&&(v.readyState>=(live?3:2)||(!live&&!desired))){hinweis.textContent='';return}
   laden=setTimeout(()=>{
    if(!v.error&&(v.seeking||v.readyState<(lesen().live?3:2)))
@@ -207,7 +232,10 @@
  return steuerung;
 }
  
-const se=p.map((e,t)=>K(u("chapters"),o(e.label),()=>{fuehrung.filmziel(t)}));function S(e){g=Math.min(1,Math.max(0,e)),v.value=1e3*g,u("counter").textContent=b(h+1)+" / "+b(p.length)+" \xB7 "+Math.round(g*100)+" %";let t=p[h],n=t.stops.length?t.stops:[0,t.count-1],a=n.filter(i=>i<=Math.min(t.count-1,Math.floor(g*t.count+1e-6))).length,r=o(t.label)+" \xB7 "+b(a)+" / "+b(n.length);V===35&&(r+=" \xB7 "+b(Math.floor(g*(t.count-1)/25))+" s"),V===37&&h===0&&(r=o("Woche|Semaine|Settimana|Week")+" "+a),u("step").textContent=r,v.setAttribute("aria-valuetext",r+" \xB7 "+Math.round(g*100)+" %"),oe.classList.toggle("compact",x||g>.035||h>0);fuehrung.fortschritt()}function H(){if(x||s.readyState<1||!Number.isFinite(s.duration)||s.seeking)return;const e=Math.max(0,Math.min(s.duration-.025,M*s.duration));bildzeit(e)}function A(e,t=0){if(h!==e){h=e;const n=p[e];j.src="./"+n.cover,j.alt=o(n.label),s.poster="./"+n.cover,se.forEach((a,r)=>a.setAttribute("aria-pressed",r===e)),s.classList.remove("ready"),swSource(s,fuehrung.datei(e)),s.setAttribute("aria-label",o(n.label)),u("nr").textContent=b(e+1)+" / "+b(p.length)}M=t,S(t),H()}let swLocal='',swRequest=null;
+const se=p.map((e,t)=>K(u("chapters"),o(e.label),()=>{fuehrung.filmziel(t)}));function klimaAnteil(){
+  return g>=.995&&g<1?(Math.min(999,Math.round(g*1000))/10).toFixed(1).replace('.',w===1||w===2?',':'.'):Math.round(g*100);
+ }
+ function S(e){g=Math.min(1,Math.max(0,e)),v.value=1e3*g,u("counter").textContent=b(h+1)+" / "+b(p.length)+" \xB7 "+klimaAnteil()+" %";let t=p[h],n=t.stops.length?t.stops:[0,t.count-1],a=n.filter(i=>i<=Math.min(t.count-1,Math.floor(g*t.count+1e-6))).length,r=o(t.label)+" \xB7 "+b(a)+" / "+b(n.length);V===35&&(r+=" \xB7 "+b(Math.floor(g*(t.count-1)/25))+" s"),V===37&&h===0&&(r=o("Woche|Semaine|Settimana|Week")+" "+a),u("step").textContent=r,v.setAttribute("aria-valuetext",r+" \xB7 "+klimaAnteil()+" %"),oe.classList.toggle("compact",x||g>.035||h>0);fuehrung.fortschritt()}function H(){if(x||s.readyState<1||!Number.isFinite(s.duration)||s.seeking)return;const e=Math.max(0,Math.min(s.duration-.025,M*s.duration));bildzeit(e)}function A(e,t=0){if(h!==e){h=e;const n=p[e];j.src="./"+n.cover,j.alt=o(n.label),s.poster="./"+n.cover,se.forEach((a,r)=>a.setAttribute("aria-pressed",r===e)),s.classList.remove("ready"),swSource(s,fuehrung.datei(e)),s.setAttribute("aria-label",o(n.label)),u("nr").textContent=b(e+1)+" / "+b(p.length)}M=t,S(t),H()}let swLocal='',swRequest=null;
 const swBuffer=(navigator.vendor.startsWith('Apple')||(/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg\//.test(navigator.userAgent)))&&location.protocol!=='file:';
 function swSource(m,url,puffern=false){
  const playButton=document.getElementById('play');
@@ -256,18 +284,34 @@ let swEpoch=0,swQuiet=0,swResume=false;{
  },true);
  function swActive(){return x}
 }
-function k(){swEpoch++;swResume=false;const lief=x;x=!1;s.pause();
+function k(){wiederanlauf=null;swEpoch++;swResume=false;const lief=x;x=!1;s.pause();
   if(lief&&!s.ended&&!s.seeking&&s.readyState>=1&&Number.isFinite(s.duration)&&s.duration>0)
    M=g=Math.max(0,Math.min(1,s.currentTime/s.duration));
   clearTimeout(suchlauf);suchlauf=0;angefordert=-1;
-  P.textContent="\u25B6\uFE0E "+o("Start|Lecture|Avvia|Play"),S(g)}async function U(){(s.ended||g>=.997)&&(s.currentTime=0,M=0,S(0)),P.textContent="\u2161 "+o("Pause|Pause|Pausa|Pause"),x=!0,S(g);const ticket=++swEpoch;
+  P.textContent="\u25B6\uFE0E "+o("Start|Lecture|Avvia|Play"),S(g)}async function U(){
+  // WebKit meldet bei pausierter Suche teils schon das Ende.
+  if(g<1&&(g>=.997||(s.ended&&g>=.99))){
+   if(h===p.length-1){fuehrung.filmziel(h,1,false);return}
+   fuehrung.filmziel(h+1,0,false);
+  }else if(g>=1){
+   M=0;S(0);
+   if(swBuffer)swSource(s,fuehrung.datei(h));else s.currentTime=0;
+  }
+  P.textContent="\u2161 "+o("Pause|Pause|Pausa|Pause"),x=!0,S(g);const ticket=++swEpoch;
 if(s.swReady)await s.swReady;
 if(ticket!==swEpoch||!x)return;
 
 swQuiet=performance.now()+180;
 try{await s.play()}catch(err){if(x&&ticket===swEpoch){if(err.name==="AbortError"&&document.visibilityState==="visible"){try{await s.play();return}catch{}}
-if(ticket===swEpoch)k()}}}function D(e){k(),scrollTo({top:Math.ceil(Math.min(1,e)*(E.offsetHeight-innerHeight)),behavior:"instant"}),z=scrollY}P.onclick=()=>x?k():U();s.oncanplay=H;s.onloadedmetadata=()=>{angefordert=-1;H()};s.onseeked=()=>{s.classList.add("ready"),H()};s.onloadeddata=()=>{s.classList.add("ready"),H()};s.ontimeupdate=()=>{x&&s.duration&&(M=s.currentTime/s.duration,S(M))};s.onended=()=>{if(!x)return;if(h<p.length-1){let e=h+1;D(e/p.length),A(e),U()}else M=1,k(),S(1)};v.setAttribute("aria-label",o("Filmposition|Position du film|Posizione del film|Film position"));v.oninput=()=>{let e=v.value/1e3,t=h;fuehrung.filmziel(t,e,false)};u("hop").onclick=()=>{fuehrung.auswahl()};u("top").onclick=()=>{fuehrung.filmziel(0)};const le=e=>{let t=Math.min(p.length-1,Math.max(0,h+e));fuehrung.filmziel(t)};addEventListener("keydown",e=>{e.target.matches("input,select,button,textarea")||scrollY>E.offsetHeight-innerHeight+10||u("light").open||[" ","ArrowRight","ArrowLeft"].includes(e.key)&&(e.preventDefault(),e.key===" "?P.click():p.length>1?le(e.key==="ArrowRight"?1:-1):(v.value=+v.value+(e.key==="ArrowRight"?50:-50),v.dispatchEvent(new Event("input"))))});function G(){T=!1;if(scrollY>E.offsetHeight-innerHeight+2){z=scrollY;if(x)k();return}if(fuehrung.ruhe()||(x&&(performance.now()<swQuiet||Math.abs(scrollY-z)<4))||Math.abs(scrollY-z)<1)return;let e=Math.min(1,scrollY/Math.max(1,E.offsetHeight-innerHeight));z=scrollY,x&&k();let t=Math.min(p.length-1,Math.max(0,Math.floor(e*p.length)));A(t,Math.min(1,Math.max(0,e*p.length-t)))}addEventListener("scroll",()=>{T||(requestAnimationFrame(G),T=!0)},{passive:!0});E.style.height=100+Math.min(620,Math.max(160,p.length*144))+"svh";A(0);k();G();function I(e,t=""){const n=c("article",u("scenes"),"","block"),a=c("div",n),r=c("div",n,"","panel");c("h3",a,o(e)),t&&c("p",a,o(t));const i=c("div",a,"","choices"),l=c("div",r,"","picture");return{left:a,right:r,choices:i,pic:l,title:o(e)}}function L(e,t,n){const a=c("img",e);return a.alt=n,a.src=typeof t=="string"?t:W[t],a.loading="lazy",a}function X(e,t,n,a,r,i,l=1){const d=c("input",e);return Object.assign(d,{type:"range",min:t,max:n,step:l,value:a}),d.setAttribute("aria-label",r),d.oninput=()=>i(+d.value),d.oninput(),d}function ce(e,t,n,a=0){const r=t.map((l,d)=>K(e,l,()=>i(d)));function i(l){r.forEach((d,y)=>d.setAttribute("aria-pressed",l===y)),n(l,t[l])}return i(a),r}function ue(e,t,n,a=ne,r=ae){let i=I(e,o("Verschieben Sie die Trennlinie.|D\xE9placez le s\xE9parateur.|Sposti il divisore.|Drag the divider."));L(i.pic,n,r);let l=L(i.pic,t,a),d=c("div",i.pic,"","line");const y=c("div",i.right,"","values");c("span",y,a),c("span",y,r);const C=X(i.right,0,100,47,i.title,f=>{l.style.clipPath="inset(0 "+(100-f)+"% 0 0)",d.style.left=f+"%"});function B(f){let q=i.pic.getBoundingClientRect();C.value=(f.clientX-q.x)*100/q.width,C.oninput()}return i.pic.style.touchAction="pan-y",i.pic.style.cursor="ew-resize",i.pic.onpointerdown=f=>{i.pic.setPointerCapture(f.pointerId),B(f)},i.pic.onpointermove=f=>{i.pic.hasPointerCapture(f.pointerId)&&B(f)},i}function de(e,t,n,a=""){let r=I(e,a),i=o(t).split(","),l=L(r.pic,n[0],i[0]);return ce(r.choices,i,(d,y)=>{l.src=W[n[d]],l.alt=y}),r}const pe=o("Keine Buchung oder Zahlung. Ihre Eingaben bleiben auf dieser Seite. \xDCber \xABAnfrage\xBB \xF6ffnen Sie den Kontakt.|Aucune r\xE9servation ni paiement. Les donn\xE9es restent sur cette page. Le bouton \xAB Demande \xBB ouvre le contact.|Nessuna prenotazione o pagamento. I dati restano su questa pagina. \xABRichiesta\xBB apre il contatto.|No booking or payment takes place. Your entries remain on this page. Enquiry opens the contact option.");m("sample",_+" \xB7 Swisseroo");m("hint",pe);m("calc","Musterrechnung|Exemple de calcul|Esempio di calcolo|Sample estimate");m("ask",ie+" \u2197\uFE0E");const he=u("controls"),me=u("fields"),fe=u("summary");let O=()=>{};he.onsubmit=e=>{e.preventDefault(),re()};function R(e,t,n="select"){const a=c("label",me,o(e)),r=c(n==="select"?"select":"input",a);return n==="select"?(Array.isArray(t)?t:o(t).split(",")).forEach((i,l)=>r.add(new Option(i,""+l))):(r.type=n,Object.assign(r,t)),r.oninput=r.onchange=()=>O(),r}function Z(e,t,n,a){return R(e,{min:t,max:n,value:a},"number")}const F=e=>Math.min(+e.max,Math.max(+e.min,+e.value||0)),Y=e=>e.selectedIndex;function ge(e=!1){const t=new Date,n=[];for(let i=0;i<7;i++){const l=new Date(t);l.setDate(t.getDate()+i),n.push(l)}const a=R($,n.map(i=>i.toLocaleDateString(["de-CH","fr-CH","it-CH","en-GB"][w],{weekday:"short",day:"numeric",month:"short"}))),r=R(ee,e?["08:10","09:20","11:40","15:15","16:30"]:["08:00","10:00","13:30","16:00"]);return()=>({weekday:n[Y(a)].getDay(),late:Y(r)>2,value:a.selectedOptions[0].text+" \xB7 "+r.selectedOptions[0].text})}const ke=o("Musterpreis|Prix indicatif|Prezzo di esempio|Sample price"),Me=o("Fahrzeug|V\xE9hicule|Veicolo|Vehicle"),Se=o("Limousine,Kombi,Gel\xE4ndewagen|Berline,Break,4\xD74|Berlina,Familiare,Fuoristrada|Saloon,Estate,SUV"),Ce=o("Paket|Formule|Pacchetto|Package");
- function klimaura({t,el,block,knopf,regler,vergleich,wahl,feld,liste,lang,datum,zeit,aktualisiere,fuehrung}){
+if(ticket===swEpoch)k()}}}function D(e){k(),scrollTo({top:Math.ceil(Math.min(1,e)*(E.offsetHeight-innerHeight)),behavior:"instant"}),z=scrollY}P.onclick=()=>x?k():U();s.oncanplay=H;s.onloadedmetadata=()=>{angefordert=-1;H()};s.onseeked=()=>{s.classList.add("ready"),H()};s.onloadeddata=()=>{s.classList.add("ready"),H()};s.ontimeupdate=()=>{x&&s.duration&&(M=s.currentTime/s.duration,S(M))};s.onended=()=>{if(!x)return;if(h<p.length-1){let e=h+1;D(e/p.length),A(e),U()}else M=1,k(),S(1)};v.setAttribute("aria-label",o("Filmposition|Position du film|Posizione del film|Film position"));v.oninput=()=>{let e=v.value/1e3,t=h;fuehrung.filmziel(t,e,false)};u("hop").onclick=()=>{fuehrung.auswahl();klimaFokus(document.activeElement)};u("top").onclick=()=>{fuehrung.filmziel(0);P.focus({preventScroll:true})};const le=e=>{let t=Math.min(p.length-1,Math.max(0,h+e));fuehrung.filmziel(t)};addEventListener("keydown",e=>{e.target.matches("input,select,button,textarea")||scrollY>E.offsetHeight-innerHeight+10||u("light").open||[" ","ArrowRight","ArrowLeft"].includes(e.key)&&(e.preventDefault(),e.key===" "?P.click():p.length>1?le(e.key==="ArrowRight"?1:-1):(v.value=+v.value+(e.key==="ArrowRight"?50:-50),v.dispatchEvent(new Event("input"))))});function G(){T=!1;if(scrollY>E.offsetHeight-innerHeight+2){z=scrollY;if(x)k();return}if(fuehrung.ruhe()||(x&&(performance.now()<swQuiet||Math.abs(scrollY-z)<4))||Math.abs(scrollY-z)<1)return;let e=Math.min(1,scrollY/Math.max(1,E.offsetHeight-innerHeight));z=scrollY,x&&k();let t=Math.min(p.length-1,Math.max(0,Math.floor(e*p.length)));A(t,Math.min(1,Math.max(0,e*p.length-t)))}addEventListener("scroll",()=>{T||(requestAnimationFrame(G),T=!0)},{passive:!0});E.style.height=100+Math.min(620,Math.max(160,p.length*144))+"svh";A(0);k();G();function I(e,t=""){const n=c("article",u("scenes"),"","block"),a=c("div",n),r=c("div",n,"","panel");c("h3",a,o(e)),t&&c("p",a,o(t));const i=c("div",a,"","choices"),l=c("div",r,"","picture");return{left:a,right:r,choices:i,pic:l,title:o(e)}}function L(e,t,n){const a=c("img",e);return a.alt=n,a.src=typeof t=="string"?t:W[t],a.loading="lazy",a}function X(e,t,n,a,r,i,l=1){const d=c("input",e);return Object.assign(d,{type:"range",min:t,max:n,step:l,value:a}),d.setAttribute("aria-label",r),d.oninput=()=>i(+d.value),d.oninput(),d}function ce(e,t,n,a=0){const r=t.map((l,d)=>K(e,l,()=>i(d)));function i(l){r.forEach((d,y)=>d.setAttribute("aria-pressed",l===y)),n(l,t[l])}return i(a),r}function ue(e,t,n,a=ne,r=ae){let i=I(e,o("Verschieben Sie die Trennlinie.|D\xE9placez le s\xE9parateur.|Sposti il divisore.|Drag the divider."));L(i.pic,n,r);let l=L(i.pic,t,a),d=c("div",i.pic,"","line");const y=c("div",i.right,"","values");c("span",y,a),c("span",y,r);const C=X(i.right,0,100,47,i.title,f=>{l.style.clipPath="inset(0 "+(100-f)+"% 0 0)",d.style.left=f+"%"});function B(f){let q=i.pic.getBoundingClientRect();C.value=(f.clientX-q.x)*100/q.width,C.oninput()}return i.pic.style.touchAction="pan-y",i.pic.style.cursor="ew-resize",i.pic.onpointerdown=f=>{i.pic.setPointerCapture(f.pointerId),B(f)},i.pic.onpointermove=f=>{i.pic.hasPointerCapture(f.pointerId)&&B(f)},i}function de(e,t,n,a=""){let r=I(e,a),i=o(t).split(","),l=L(r.pic,n[0],i[0]);return ce(r.choices,i,(d,y)=>{l.src=W[n[d]],l.alt=y}),r}const pe=o("Keine Buchung oder Zahlung. Ihre Eingaben bleiben auf dieser Seite. \xDCber \xABAnfrage\xBB \xF6ffnen Sie den Kontakt.|Aucune r\xE9servation ni paiement. Les donn\xE9es restent sur cette page. Le bouton \xAB Demande \xBB ouvre le contact.|Nessuna prenotazione o pagamento. I dati restano su questa pagina. \xABRichiesta\xBB apre il contatto.|No booking or payment takes place. Your entries remain on this page. Enquiry opens the contact option.");m("sample",_+" \xB7 Swisseroo");m("hint",pe);m("calc","Musterrechnung|Exemple de calcul|Esempio di calcolo|Sample estimate");m("ask",ie+" \u2197\uFE0E");const he=u("controls"),me=u("fields"),fe=u("summary");let O=()=>{};he.onsubmit=e=>{e.preventDefault(),re()};function R(e,t,n="select"){const a=c("label",me,o(e)),r=c(n==="select"?"select":"input",a);return n==="select"?(Array.isArray(t)?t:o(t).split(",")).forEach((i,l)=>r.add(new Option(i,""+l))):(r.type=n,Object.assign(r,t)),r.oninput=r.onchange=()=>O(),r}function Z(e,t,n,a){return R(e,{min:t,max:n,value:a},"number")}const F=e=>Math.min(+e.max,Math.max(+e.min,+e.value||0)),Y=e=>e.selectedIndex;function ge(e=!1){const t=new Date,n=[];for(let i=0;i<7;i++){const l=new Date(t);l.setDate(t.getDate()+i),n.push(l)}const a=R($,n.map(i=>i.toLocaleDateString(["de-CH","fr-CH","it-CH","en-GB"][w],{weekday:"short",day:"numeric",month:"short"}))),r=R(ee,e?["08:10","09:20","11:40","15:15","16:30"]:["08:00","10:00","13:30","16:00"]);return()=>({weekday:n[Y(a)].getDay(),late:Y(r)>2,value:a.selectedOptions[0].text+" \xB7 "+r.selectedOptions[0].text})}const ke=o("Musterpreis|Prix indicatif|Prezzo di esempio|Sample price"),Me=o("Fahrzeug|V\xE9hicule|Veicolo|Vehicle"),Se=o("Limousine,Kombi,Gel\xE4ndewagen|Berline,Break,4\xD74|Berlina,Familiare,Fuoristrada|Saloon,Estate,SUV"),Ce=o("Paket|Formule|Pacchetto|Package");
+ // Ein Fokuswechsel darf den neuen Knopf nicht unterhalb des sichtbaren Bereichs lassen.
+function klimaFokus(ziel){
+ if(!ziel||ziel===document.body)return;
+ ziel.focus({preventScroll:true});
+ const b=ziel.getBoundingClientRect();
+ if(b.top<6||b.bottom>innerHeight-6)ziel.scrollIntoView({block:'center',behavior:'instant'});
+}
+function klimaura({t,el,block,knopf,regler,vergleich,wahl,feld,liste,lang,datum,zeit,aktualisiere,fuehrung}){
  const sprache=['de-CH','fr-CH','it-CH','en-GB'][lang];
  const zahl=n=>n.toLocaleString(sprache);
  const kennung='swisseroo:klimaura:beispiel';
@@ -371,6 +415,8 @@ if(ticket===swEpoch)k()}}}function D(e){k(),scrollTo({top:Math.ceil(Math.min(1,e
  fotos[0].alt=t('Weisser Luftfilter mit freien Falten|Filtre à air blanc aux plis dégagés|Filtro bianco con pieghe libere|White air filter with clear pleats');
  fotos[1].alt=t('Dunkler Staub zwischen den Falten|Poussière sombre entre les plis|Polvere scura tra le pieghe|Dark dust between the pleats');
  bildgruppe(filter.pic,[...fotos])([quellen(1),quellen(0)]);
+ const hilfe=notiz(filter.right,'Die Prozentwerte zeigen, wie viel von jedem Bild sichtbar ist.|Les pourcentages indiquent la part visible de chaque image.|Le percentuali indicano la parte visibile di ogni immagine.|The percentages show how much of each image is visible.','anteile');
+ hilfe.id='filter-anteile';trenner.setAttribute('aria-describedby',hilfe.id);
  const anteile=filter.right.querySelectorAll('.values span');
  trenner.oninput=()=>{
   ziehen();trenner.setAttribute('aria-valuetext',schmutz+' '+trenner.value+' %, '+sauber+' '+(100-trenner.value)+' %');
@@ -403,7 +449,7 @@ if(ticket===swEpoch)k()}}}function D(e){k(),scrollTo({top:Math.ceil(Math.min(1,e
   zeigen(n-1);
  };
  const zurRechnung=knopf(geraete.left,t('Reparatur berechnen|Calculer la réparation|Calcola la riparazione|Calculate repair cost'),()=>{
-  fuehrung.vorOrt(el('plan'),'#service-'+(system+1));jahre.focus({preventScroll:true});
+  fuehrung.vorOrt(el('plan'),'#service-'+(system+1));klimaFokus(jahre);
  });
  zurRechnung.className='rechnen';
  const jahre=feld('Alter in Jahren|Âge en années|Età in anni|Age in years',1,45,12);
@@ -468,7 +514,7 @@ if(ticket===swEpoch)k()}}}function D(e){k(),scrollTo({top:Math.ceil(Math.min(1,e
  vergleichsbox.append(paar);
  const festhalten=knopf(vergleichsbox,t('Beispiel merken|Mémoriser cet exemple|Salva esempio|Save example'),()=>{
   vergleichswert={system,a:jahre.valueAsNumber,b:betrag.valueAsNumber};update();
-  entfernen.focus({preventScroll:true});
+  klimaFokus(entfernen);
  });
  const entfernen=knopf(vergleichsbox,t('Vergleich löschen|Effacer la comparaison|Elimina confronto|Clear comparison'),()=>{
   vergleichswert=null;update();(festhalten.disabled?jahre:festhalten).focus();
@@ -492,6 +538,9 @@ if(ticket===swEpoch)k()}}}function D(e){k(),scrollTo({top:Math.ceil(Math.min(1,e
  el('hint').textContent=t('Rechenbeispiel ohne Buchung. Alter mal Reparaturbetrag ergibt einen Vergleichswert. Die Grenze von 5’000 dient nur der Illustration. Sie sagt nichts über den Zustand Ihrer Anlage aus.|Exemple sans réservation. Multipliez l’âge par le montant de la réparation. Le seuil de 5 000 sert à illustrer le calcul. Il ne permet pas de juger de l’état de votre installation.|Esempio senza prenotazione. L’età moltiplicata per il costo della riparazione dà un valore di confronto. La soglia di 5’000 è indicativa. Non descrive le condizioni del suo impianto.|This example does not book a visit. Age multiplied by the repair quote gives a comparison value. The 5,000 threshold illustrates the calculation. It cannot tell you the condition of your system.');
  notiz(el('plan').querySelector('.group'),'Datum und Uhrzeit sind Beispiele in Ihrer Ortszeit. Die Anfrage öffnet den Kontakt, ohne Eingaben zu senden.|La date et l’heure sont des exemples en heure locale. La demande ouvre la page de contact sans transmettre vos données.|Data e ora sono esempi nell’ora locale. La richiesta apre i contatti senza inviare i dati.|Dates and times are examples in your local time. Enquiry opens the contact page without sending your entries.');
  const summe=el('summary');
+ const grenztext=notiz(el('controls'),'','grenztext');
+ summe.after(grenztext);
+ const beispiel=t('Die Grenze ist ein Beispiel. Sie sagt nichts über den Zustand der Anlage aus.|Le seuil est un exemple. Il ne renseigne pas sur l’état de l’installation.|La soglia è un esempio. Non indica lo stato dell’impianto.|The threshold is an example. It does not indicate the condition of the system.');
  const fehler=t('Bitte prüfen Sie die markierten Felder.|Vérifiez les champs signalés.|Controlli i campi indicati.|Check the highlighted fields.');
  function update(){
   let korrekt=true;
@@ -501,14 +550,16 @@ if(ticket===swEpoch)k()}}}function D(e){k(),scrollTo({top:Math.ceil(Math.min(1,e
    e.setAttribute('aria-invalid',String(!gut));
    meldungen[i].textContent=gut?'':t('Ganze Zahl|Nombre entier|Numero intero|Whole number')+' ('+zahl(+e.min)+'–'+zahl(+e.max)+')';
   });
-  merken();vergleichen(korrekt);
+  merken();vergleichen(korrekt);grenztext.textContent=korrekt?beispiel:'';
   if(!korrekt){summe.textContent=fehler;return}
   const a=jahre.valueAsNumber,b=betrag.valueAsNumber,x=a*b;
   const bezug=x===5000?t('Vergleichswert genau erreicht|Seuil atteint|Soglia raggiunta|Exactly at the threshold'):
    (x>5000?t('Über|Au-dessus de|Sopra|Above'):t('Unter|En dessous de|Sotto|Below'))+' '+zahl(5000);
   summe.textContent=tag.selectedOptions[0].text+' · '+uhr.value+'\n'+rechnung(a,b)+'\n'+bezug;
  }
- tag.oninput=tag.onchange=()=>{zeiten(uhr.value);update()};
+ const neuwahl=()=>{el('result').textContent='';update()};
+ tag.oninput=tag.onchange=()=>{zeiten(uhr.value);neuwahl()};
+ uhr.oninput=uhr.onchange=neuwahl;
  let geprueft='',wecker;
  const abgleichen=()=>{
   const jetzt=heute(),minute=jetzt.getHours()*60+jetzt.getMinutes();
@@ -516,6 +567,7 @@ if(ticket===swEpoch)k()}}}function D(e){k(),scrollTo({top:Math.ceil(Math.min(1,e
    const [h,m]=s.split(':').map(Number);return h*60+m<=minute;
   }).length;
   if(abschnitt===geprueft)return;
+  const erstePruefung=!geprueft;
   geprueft=abschnitt;
   clearTimeout(wecker);
   const naechster=new Date(jetzt);
@@ -524,7 +576,9 @@ if(ticket===swEpoch)k()}}}function D(e){k(),scrollTo({top:Math.ceil(Math.min(1,e
   wecker=setTimeout(abgleichen,naechster-jetzt+30);
   const bisher=tag.value,zeitwert=uhr.value;
   tage(bisher);zeiten(zeitwert);update();
-  if(bisher!==tag.value||zeitwert!==uhr.value)
+  const geaendert=erstePruefung&&typeof alt.datum==='string'&&typeof alt.zeit==='string'&&
+   (alt.datum!==tag.value||alt.zeit!==uhr.value);
+  if(geaendert||bisher!==tag.value||zeitwert!==uhr.value)
    el('result').textContent=t('Die Beispielzeit ist verstrichen. Prüfen Sie die neue Auswahl.|L’heure proposée est passée. Vérifiez la nouvelle sélection.|L’ora indicata è trascorsa. Verifichi la nuova selezione.|The sample time has passed. Check the new selection.');
  };
  addEventListener('pageshow',abgleichen);

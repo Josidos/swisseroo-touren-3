@@ -353,6 +353,8 @@ function filmtermin({feld,t,sprache,tagwort,zeitwort,aenderung}){
  };
  const auto=liste(fahrzeug,typen);
  const art=liste(paket,'Tönung,Keramikfolie,Vollfolierung|Teinte,Film céramique,Habillage complet|Oscuramento,Film ceramico,Applicazione integrale|Tint,Ceramic film,Full wrap');
+ // Ohne eigene Wahl gilt das Fahrzeug im Bild: Geländewagen bei der Tönung, Limousine bei der Folierung.
+ let selbst=Number.isInteger(alt.auto);for(const e of ['input','change'])auto.addEventListener(e,()=>{selbst=true},true);
  auto.selectedIndex=index(alt.auto,2);art.selectedIndex=index(alt.art,2);
  let stufe=index(alt.stufe,4,1),farbe=index(alt.farbe,4),aktiv=false;
  const farben=t('Weiss,Schwarz,Grau,Rot,Violett|Blanc,Noir,Gris,Rouge,Violet|Bianco,Nero,Grigio,Rosso,Viola|White,Black,Grey,Red,Violet').split(',');
@@ -451,20 +453,23 @@ function filmtermin({feld,t,sprache,tagwort,zeitwort,aenderung}){
  }
  function update(){
   term.pruefen();
+  if(!selbst)auto.selectedIndex=art.selectedIndex===2?0:2;
   const tarif=art.selectedIndex;
   const wagen=ausgewaehlt(auto);
-  anzeige.textContent=wagen+' · '+ausgewaehlt(art)+' · '+(tarif===2?farben[farbe]:stufenname());
+  // Der Preis gilt für das im Formular gewählte Fahrzeug, die Bilder zeigen je Abschnitt ein anderes.
+  const klasse=t('Ihr Fahrzeug: |Votre véhicule : |Il Suo veicolo: |Your vehicle: ');
+  anzeige.textContent=klasse+wagen+' · '+ausgewaehlt(art)+' · '+(tarif===2?farben[farbe]:stufenname());
   preise.forEach((taste,k)=>{
    const i=k?2:tarif===1?1:0;
    taste.textContent=t('Musterpreis|Prix indicatif|Prezzo di esempio|Sample price')+' · '+betrag(i);
-   const info=wagen+' · '+art.options[i].text+' · '+(k?farben[farbe]:stufenname());
+   const info=klasse+wagen+' · '+art.options[i].text+' · '+(k?farben[farbe]:stufenname());
    taste.dataset.wahl=info;
    taste.setAttribute('aria-label',taste.textContent+' · '+info);
   });
   const text=term.text();
   el('summary').textContent=(text?text+'\n':'')+betrag(tarif);
   el('result').textContent=text?'':term.abgelaufen;
-  try{sessionStorage.setItem(kennung,JSON.stringify({auto:auto.selectedIndex,art:tarif,stufe,farbe,termin:term.wert()}))}catch{}
+  try{sessionStorage.setItem(kennung,JSON.stringify({auto:selbst?auto.selectedIndex:null,art:tarif,stufe,farbe,termin:term.wert()}))}catch{}
  }
  el('controls').onsubmit=e=>e.preventDefault();
  aktualisiere(()=>{update();fuehrung.melden('#paket-'+kombi())});
@@ -482,7 +487,7 @@ function filmtermin({feld,t,sprache,tagwort,zeitwort,aenderung}){
    mitWerten=!!rest;
    if(rest){
     const [wert,ref]=rest.split('~v'),[wahl,tag,nr]=wert.split('-');
-    auto.selectedIndex=wahl[0]-1;art.selectedIndex=wahl[1]-1;
+    selbst=true;auto.selectedIndex=wahl[0]-1;art.selectedIndex=wahl[1]-1;
     bezug[0]=ref?ref[0]-1:0;bezug[1]=ref?ref[1]-1:0;
     glas(wahl[2]-1);lack(wahl[3]-1);
     term.setzen(tag,nr);update();
@@ -501,7 +506,7 @@ function filmtermin({feld,t,sprache,tagwort,zeitwort,aenderung}){
    lack(n-1);update();
   }},
   {art:'paket',bereich:el('plan'),wert:kombi,setzen:n=>{
-   auto.selectedIndex=Math.floor(n/100)-1;art.selectedIndex=Math.floor(n/10)%10-1;
+   selbst=true;auto.selectedIndex=Math.floor(n/100)-1;art.selectedIndex=Math.floor(n/10)%10-1;
    if(art.selectedIndex===2)lack(n%10-1);else glas(n%10-1);
    update();
   }}
