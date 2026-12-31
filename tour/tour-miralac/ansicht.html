@@ -241,6 +241,72 @@ html.kino .swnav{visibility:hidden}
  #film-1 .nachbar .vorschau{height:38cqh}
 }
 
+/* Die Hafenaufnahmen bleiben im Seitenverhältnis des Originals.
+   Oberhalb bleibt Raum für Galerie und Film, unterhalb für den Bildnamen. */
+#galerie{
+ --kopf:max(66px,calc(env(safe-area-inset-top) + 54px));
+ --fuss:48px;
+ --frei-bild:calc(100svh - var(--kopf) - var(--fuss) - max(12px,env(safe-area-inset-bottom)));
+ --breite:max(112px,calc(var(--frei-bild)*1340/2400));
+ padding-top:calc(var(--kopf) + 16px);
+ row-gap:calc(var(--kopf) + 16px)
+}
+#galerie .pm--pair{
+ grid-template-columns:minmax(0,var(--breite));justify-content:center;
+ column-gap:clamp(16px,2vw,32px);row-gap:calc(var(--kopf) + 16px)
+}
+@media(min-width:660px),(orientation:landscape){
+ #galerie .pm--pair{grid-template-columns:repeat(2,minmax(0,var(--breite)))}
+}
+#galerie .pm--pair .frame{aspect-ratio:auto;width:100%;margin:0;background:var(--bg)}
+#galerie .pm--pair .frame::before{content:"";display:block;aspect-ratio:var(--ar);margin-bottom:var(--fuss)}
+#galerie .pm--pair img{height:calc(100% - var(--fuss));object-fit:contain}
+#galerie .bildknopf{align-items:flex-end}
+#galerie .bildknopf span{
+ width:100%;height:var(--fuss);margin:0;padding:0 10px;border:0;border-radius:0;
+ justify-content:space-between;gap:4px;font-size:16px;line-height:1.15;text-align:left
+}
+#galerie .bildknopf span::after{flex:none}
+#galerie .bildknopf:focus-visible span{padding-inline:12px}
+@media(max-height:465px){
+ #galerie .bildknopf span{padding-inline:5px;gap:2px;font-size:14px;overflow-wrap:anywhere}
+ #galerie .bildknopf span::after{font-size:18px}
+}
+[data-folio="22"] .pinfo{padding-bottom:0}
+#motivleiste{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;max-width:30rem}
+#motivleiste :is(button,select){
+ min-height:46px;min-width:44px;border:1px solid #17141f;border-radius:24px;
+ padding:8px 14px;background:transparent;font:500 16px/1.2 var(--font),system-ui;color:#17141f
+}
+#motivleiste select{flex:1 1 11.5rem;max-width:100%}
+#motivleiste button{background:#17141f;color:white}
+#motivleiste button:hover{background:#a8481a}
+#motivleiste :focus-visible{outline:3px solid #a8481a;outline-offset:3px}
+/* Erkennbare Spur auch in WebKit. Der native Regler behält 44 Pixel Bedienhöhe. */
+@media(forced-colors:none){
+ #film-1 .deck input[type=range]{
+  appearance:none;padding:0;border:0;
+  background:linear-gradient(#c8c3ce,#c8c3ce) center/100% 5px no-repeat
+ }
+ #film-1 .deck input::-webkit-slider-runnable-track{background:transparent}
+ #film-1 .deck input::-webkit-slider-thumb{
+  appearance:none;box-sizing:border-box;width:20px;height:20px;
+  border-radius:50%;border:2px solid #17141f;background:#ffca9f
+ }
+ #film-1 .deck input::-moz-range-track{background:transparent}
+ #film-1 .deck input::-moz-range-thumb{
+  box-sizing:border-box;width:20px;height:20px;
+  border-radius:50%;border:2px solid #17141f;background:#ffca9f
+ }
+}
+/* Im breiten Querformat zwei Bildpaare nebeneinander, der Film bleibt durchgehend. */
+@media(min-aspect-ratio:2/1) and (min-width:660px){
+ #galerie{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,2vw,32px)}
+ #galerie .pm--pair{width:min(100%,calc(2 * var(--breite) + clamp(16px,2vw,32px)));padding-inline:0;justify-self:end}
+ #galerie .pm--pair:nth-child(2),#galerie .pm--pair:nth-child(odd):nth-child(n+5){justify-self:start}
+ #galerie #film-1,#galerie .pm--pair:last-child{grid-column:1/-1}
+ #galerie .pm--pair:last-child{justify-self:center}
+}
 </style></head><body data-folio="22"><main><section class="phero" data-phero data-header="light" data-header-media><div class="phero__media"><img src="klein-titel.webp" data-original="./bild/titel.webp" data-mittel="./bild/titel_s.webp" sizes="(max-width: 899px) 75vw, 100vw" width="1340" height="2400" alt="Curved terraces above the marina at sunset" fetchpriority="high" data-hero-img></div><div class="phero__shade"></div><div class="phero__txt"><div class="phero__top"><span data-fade data-intro>Marina tower</span></div><h1 class="t-display phero__title" data-split="intro">Tour Miralac</h1></div></section><section class="pinfo wrap"><p class="pinfo__desc t-sub" data-fade>Follow the path from the boat to the apartment. By dusk, the curve of the waterfront reappears in the line of the terrace.</p></section><section id="galerie" class="pmedia" aria-label="Project images">
 <div class="pm pm--pair"><div class="frame" style="--ar: 1340 / 2400" data-reveal><div class="frame__in"><img src="klein-foto01.webp" loading="eager" data-original="./bild/foto01.webp" data-mittel="./bild/foto01_s.webp" sizes="(min-width: 900px) 46vw, 92vw" width="1340" height="2400" alt="a man setting two glasses on the terrace table, skyline in the haze" decoding="async"></div></div><div class="frame" style="--ar: 1340 / 2400" data-reveal><div class="frame__in"><img src="klein-foto02.webp" loading="eager" data-original="./bild/foto02.webp" data-mittel="./bild/foto02_s.webp" sizes="(min-width: 900px) 46vw, 92vw" width="1340" height="2400" alt="a glass of champagne set down on the stone table" decoding="async"></div></div></div>
 <div class="pm pm--pair"><div class="frame" style="--ar: 1340 / 2400" data-reveal><div class="frame__in"><img src="klein-foto03.webp" fetchpriority="low" loading="lazy" data-original="./bild/foto03.webp" data-mittel="./bild/foto03_s.webp" sizes="(min-width: 900px) 46vw, 92vw" width="1340" height="2400" alt="the sun low over the skyline, seen past the glass balustrade" decoding="async"></div></div><div class="frame" style="--ar: 1340 / 2400" data-reveal><div class="frame__in"><img src="klein-foto04.webp" fetchpriority="low" loading="lazy" data-original="./bild/foto04.webp" data-mittel="./bild/foto04_s.webp" sizes="(min-width: 900px) 46vw, 92vw" width="1340" height="2400" alt="the marina from above, a boat heading out between the yachts" decoding="async"></div></div></div><div id="film-1" class="pm pm--video direkt"><div class="hochfilm"><div class="frame" style="--ar: 9 / 16"><div class="frame__in"><video playsinline muted preload="none" poster="./bild/start1.jpg" data-src-d="./bild/film1.mp4" data-src-m="./bild/film1.mp4" aria-label="Architecture film"></video></div></div></div></div>
@@ -394,13 +460,31 @@ window.swFilm=(()=>{
  let startwunsch=false,ausgewichen=false;
  // WebKit meldet beim pausierten Sprung teils die Zeit eines Nachbarbildes.
  // Bis zum Weiterspielen bleibt die gewählte Zehntelsekunde im Link und im Regler.
- let pausenziel=null;
- const sek=()=>ziel??gesucht??(v.paused?pausenziel:null)??v.currentTime;
+ let pausenziel=null,nachziel=null;
+ // Eine zu frühe Bestätigung darf weder den geteilten Link noch den Regler zurücksetzen.
+ const wunschzeit=()=>ziel??gesucht??nachziel??(v.paused?pausenziel:null);
+ const sek=()=>wunschzeit()??v.currentTime;
  // In Passage Auriol liegen die Korrekturen direkt in beiden Filmdateien.
  // Nur Miralac braucht ein Standbild vor dem ersten sichtbaren Filmbild.
  const folie=hoch?document.createElement('div'):null;
  function tafel(t){
-   if(folie)folie.hidden=t>=16/24;
+   if(!folie)return;
+   // Während eines blockierten Sprungs gehört das Standbild zum gewählten Kapitel.
+   // Die Startfolie darf weder das Ziel noch die Fehleransicht überdecken.
+   const wunsch=wunschzeit();
+   if(wunsch===null&&t>=16/24&&folie.hidden)return;
+   const j=wunsch===null?0:szene(wunsch);
+   if(!defekt&&j>0&&(ziel!==null||v.seeking||v.readyState<2||Math.abs(v.currentTime-wunsch)>.15)){
+     const bild='klein-szene'+j+'.webp';
+     if(folie.dataset.bild!==bild){
+       folie.dataset.bild=bild;folie.style.backgroundImage='url('+bild+')';
+     }
+     if(folie.hidden)folie.hidden=false;
+     return;
+   }
+   if(folie.dataset.bild){delete folie.dataset.bild;folie.style.backgroundImage=''}
+   const verdeckt=defekt||t>=16/24;
+   if(folie.hidden!==verdeckt)folie.hidden=verdeckt;
  }
  if(hoch){
    folie.className='folie';folie.setAttribute('aria-hidden','true');
@@ -438,6 +522,7 @@ window.swFilm=(()=>{
    if(wahl.selectedIndex!==j)wahl.selectedIndex=j;
    spur.value=String(t);spur.setAttribute('aria-valuetext',name(j)+' · '+z);
    if(ganz.title!==(gross()?klein:voll))label(ganz,gross()?klein:voll);
+   if(hoch&&(ziel!==null||v.seeking||defekt||daneben()))tafel(t);
    if(defekt){
      tafel(kapitel[j][0]);
      const bild='klein-szene'+j+'.webp';
@@ -445,11 +530,35 @@ window.swFilm=(()=>{
      v.style.backgroundImage='url('+bild+')';
    }
  }
- function merken(){anzeigen();if(sichtbar())melden?.(adresse(),false)}
+ function merken(){
+   if(nachziel!==null&&!v.seeking&&v.readyState>=2&&v.currentTime>=nachziel-.15){
+     nachziel=null;clearTimeout(freigabe);tafel(v.currentTime);
+   }
+   anzeigen();if(sichtbar())melden?.(adresse(),false);
+ }
  function wartet(){if(!defekt&&info.textContent!==warten)info.textContent=warten}
- let suchzeit=0,ruecksprung=0;
+ let suchzeit=0,ruecksprung=0,kontrolle=0;
+ function daneben(){
+   return hoch&&v.paused&&pausenziel!==null&&Math.abs(v.currentTime-pausenziel)>.15;
+ }
+ function pruefeZiel(t){
+   clearTimeout(kontrolle);
+   if(!hoch||!v.paused)return;
+   // WebKit kann bei einer abgebrochenen Übertragung seeked für den vorigen Sprung melden.
+   const offen=()=>!defekt&&v.paused&&sek()===t&&
+     (v.seeking||v.readyState<2||Math.abs(v.currentTime-t)>.15);
+   kontrolle=setTimeout(()=>{
+     if(!offen())return;
+     tafel(t);wartet();
+     if(!v.seeking&&v.readyState&&Math.abs(v.currentTime-t)>.15)v.currentTime=t;
+     kontrolle=setTimeout(()=>{if(offen())ausfall()},11400);
+   },600);
+ }
  function bereit(){
-   if(v.seeking||ziel!==null)return;
+   if(v.seeking||ziel!==null||nachziel!==null)return;
+   if(daneben()){
+     tafel(pausenziel);wartet();return;
+   }
    clearTimeout(suchzeit);
    if(!defekt&&info.firstChild)info.replaceChildren();
  }
@@ -471,25 +580,30 @@ window.swFilm=(()=>{
        const weiter=!v.paused;
        ziel=t;gesucht=null;clearTimeout(freigabe);
        v.poster='klein-szene'+szene(t)+'.webp';
+       if(hoch)tafel(t);
        v.load();
        if(weiter)abspielen();
-     },480);
+     // Ein Neustart direkt nach Ende braucht in WebKit mehr als 130 ms.
+     // Nur einen blockierten Sprung zu einer früheren Szene zügig neu laden.
+     },hoch&&t>0&&v.paused?130:480);
    }
    // WebKit kann beim ersten Sprung trotz seeked noch die alte Zeit melden.
-   clearTimeout(freigabe);gesucht=t;
-   pausenziel=!hoch&&v.paused?t:null;
+   clearTimeout(freigabe);nachziel=null;gesucht=t;
+   pausenziel=v.paused?t:null;
    v.currentTime=t;
    freigabe=setTimeout(()=>{if(!v.seeking){gesucht=null;merken()}},1700);
  }
  function suchen(t){
+   if(hoch)clearTimeout(reglerwahl);
    einmal=true;ziel=Math.max(0,Math.min(dauer,t));
-   if(!defekt){laden();springen()}
+   if(!defekt){laden();springen();if(hoch)pruefeZiel(t)}
    merken();
  }
  function abspielen(){
    einmal=true;
    if(defekt){wieder();return}
    if(v.ended||sek()>=dauer)suchen(0);
+   else if(daneben()&&ziel===null)ziel=pausenziel;
    laden();springen();
    startwunsch=true;
    v.play().catch(()=>{if(v.paused&&!defekt&&v.readyState)bereit();anzeigen()});
@@ -502,7 +616,7 @@ window.swFilm=(()=>{
  }
  function ausfall(){
    if(defekt||!v.hasAttribute('src'))return;
-   ziel=sek();gesucht=null;clearTimeout(freigabe);defekt=true;einmal=true;
+   ziel=sek();gesucht=null;nachziel=null;clearTimeout(freigabe);defekt=true;einmal=true;
    startwunsch=false;
    v.pause();v.removeAttribute('src');v.load();
    const b=document.createElement('button');b.type='button';b.textContent=fehler;b.onclick=wieder;
@@ -522,7 +636,7 @@ window.swFilm=(()=>{
    }
    ausgewichen=true;
    const weiter=(startwunsch||!v.paused)&&sichtbar()&&!document.hidden;
-   ziel=sek();gesucht=null;clearTimeout(freigabe);
+   ziel=sek();gesucht=null;nachziel=null;clearTimeout(freigabe);
    sparen=!sparen;stufe();v.removeAttribute('src');laden();
    if(weiter)abspielen();
  });
@@ -551,6 +665,7 @@ window.swFilm=(()=>{
    clearTimeout(suchzeit);
    suchzeit=setTimeout(()=>{if(v.seeking)wartet()},220);
  });
+ if(hoch)v.addEventListener('loadedmetadata',()=>{if(v.paused)springen()});
  v.addEventListener('loadeddata',springen);
  v.addEventListener('seeked',()=>{
    // Bei schnellen Tastendrücken den letzten Wunsch am Ende des laufenden Sprungs übernehmen.
@@ -559,7 +674,15 @@ window.swFilm=(()=>{
    const t=gesucht;gesucht=null;clearTimeout(freigabe);
    // In der Passage kann schon eine halbe Zehntelsekunde das Zielbild verschieben.
    // Nur einmal nachstellen. Der nächste seeked-Rückruf hat kein offenes Suchziel.
-   if(v.paused&&Math.abs(t-v.currentTime)>(hoch ? .15 : .05))v.currentTime=t;
+   // Beim Wechsel von SD auf HD quittiert WebKit teils erst das Startbild.
+   // Ein laufender Film darf dabei nicht aus dem gewählten Kapitel zurückspringen.
+   if((v.paused||hoch&&v.currentTime<t)&&Math.abs(t-v.currentTime)>(hoch ? .15 : .05)){
+     if(hoch&&v.currentTime<t){
+       nachziel=t;
+       freigabe=setTimeout(()=>{if(nachziel===t)ausfall()},12000);
+     }
+     v.currentTime=t;
+   }
  });
  for(const e of ['timeupdate','seeked','ended'])v.addEventListener(e,merken);
  v.addEventListener('play',()=>{pausenziel=null;anzeigen()});
@@ -579,15 +702,22 @@ window.swFilm=(()=>{
    const lief=!v.paused||defekt,t=sek();
    ausgewichen=false;
    pause();fest=true;sparen=!sparen;stufe();
-   defekt=false;clearTimeout(freigabe);gesucht=null;ziel=t;
+   defekt=false;clearTimeout(freigabe);gesucht=null;nachziel=null;ziel=t;
    v.poster=standbild(t);v.style.backgroundImage='';
    v.removeAttribute('src');laden();if(lief)abspielen();
  };
  wahl.onchange=()=>suchen(+wahl.value);
  // Dem Browser Zeit für den Tastendruck und das Neuzeichnen des Reglers lassen.
- let auswahl=0;
+ let auswahl=0,reglerwahl=0;
  spur.oninput=()=>{
    einmal=true;ziel=+spur.value;anzeigen();
+   if(hoch){
+     // Schnelle Eingaben sammeln. Ein älterer WebKit-Sprung darf die letzte Taste nicht überschreiben.
+     clearTimeout(reglerwahl);
+     const t=ziel;
+     reglerwahl=setTimeout(()=>suchen(t),65);
+     return;
+   }
    cancelAnimationFrame(auswahl);
    auswahl=requestAnimationFrame(()=>{if(ziel!==null)suchen(ziel)});
  };
@@ -652,8 +782,8 @@ window.swFilm=(()=>{
  const azurin=document.body.dataset.folio==='23';
  const bucht=document.body.dataset.folio==='27',wald=document.body.dataset.folio==='26',wein=document.body.dataset.folio==='25',serie=bucht||wald||wein||document.body.dataset.folio==='24',mitTitel=azurin||serie;
  const passage=document.body.dataset.folio==='21';
- const bilddialog=bucht||wald||passage||azurin;
- const mitErsatz=hoch||insel||bilddialog;
+ const bilddialog=bucht||wald||passage||azurin||hoch;
+ const mitErsatz=insel||bilddialog;
  const projekt=bucht?'haus-steinbucht':wald?'haus-tannenruh':wein?'casa-vineluce':serie?'villa-serralba':azurin?'parc-azurin':hoch?'tour-miralac':film?'passage-auriol':'villa-neriva',allein=window===parent;
  const fotos=Array.from(document.querySelectorAll('#galerie img'));
  // Die Abdeckung soll nach dem Wischen keine eigene Ebene mehr belegen.
@@ -677,6 +807,8 @@ window.swFilm=(()=>{
    fotos[2].alt=wort('Pool direkt vor dem offenen Fitnessraum','Piscine devant la salle de sport ouverte sur la terrasse','Piscina davanti alla palestra aperta sulla terrazza','Pool beside the open gym');
  }
  if(hoch){
+   if(lang===2)fotos[3].alt='la marina dall’alto, una barca tra gli yacht';
+   if(lang===3)fotos[3].alt='the marina from above, a boat between the yachts';
    fotos[6].alt=wort('Die Frau liegt mit hellen Pumps auf den weissen Bootspolstern','La femme porte des escarpins clairs sur les coussins blancs du bateau','La donna indossa scarpe chiare con il tacco sui cuscini bianchi della barca','The woman wears light-coloured heels on the white boat cushions');
    fotos[8].alt=wort('Barfuss vom Boot auf den Holzsteg neben der Festmacherleine','Pieds nus sur le ponton en bois, près de l’amarre','A piedi nudi sul pontile in legno accanto alla cima d’ormeggio','Bare feet on the wooden jetty beside the mooring line');
    fotos[12].alt=wort('Eine Hand an der transparenten Lehne des Sessels','Une main sur le dossier transparent du fauteuil','Una mano sullo schienale trasparente della poltrona','A hand on the transparent back of the armchair');
@@ -743,6 +875,13 @@ window.swFilm=(()=>{
    if(serie&&i===-2){position(scrollY+$('auswahl').getBoundingClientRect().top);return}
    if(i<0||mitTitel&&i===0){position(0);return}
    fotos[i].closest('.pm').classList.add('direkt');
+   if(hoch){
+     // Bild und Beschriftung zwischen der festen Leiste und dem unteren Rand halten.
+     const b=fotos[i].closest('.frame').getBoundingClientRect();
+     const kopf=document.querySelector('.swnav').getBoundingClientRect().bottom+10;
+     position(scrollY+b.top+(b.height-innerHeight-kopf)/2);
+     return;
+   }
    const b=fotos[i].getBoundingClientRect();
    position(scrollY+b.top+(b.height-innerHeight)/2);
  }
@@ -751,7 +890,7 @@ window.swFilm=(()=>{
    fotos.forEach((f,j)=>{
      if(mitTitel&&j===0)return;
      const b=f.getBoundingClientRect(),d=Math.abs(b.top+(b.height-innerHeight)/2);
-     if(d<min&&b.top<innerHeight*.82&&b.bottom>innerHeight*.18){min=d;i=j}
+     if((d<min||hoch&&d===min&&j===aktuell)&&b.top<innerHeight*.82&&b.bottom>innerHeight*.18){min=d;i=j}
    });
    return i;
  }
@@ -851,6 +990,16 @@ window.swFilm=(()=>{
    fotos.forEach((f,i)=>auswahl.add(new Option(nummer(i)+' · '+motive[i],String(i))));
    auswahl.onchange=()=>wechsel(+auswahl.value);
    $('zahl').after(auswahl);
+   if(hoch){
+     // Derselbe Bildindex ist vor dem ersten Öffnen und in der Grossansicht verfügbar.
+     const leiste=document.createElement('div'),wahl=auswahl.cloneNode(true);
+     const zeigen=document.createElement('button');
+     leiste.id='motivleiste';wahl.id='motivwahl';zeigen.id='motivzeigen';
+     zeigen.type='button';zeigen.textContent=gross;
+     zeigen.setAttribute('aria-haspopup','dialog');
+     zeigen.onclick=()=>oeffnen(Number(wahl.value));
+     leiste.append(wahl,zeigen);document.querySelector('.pinfo').append(leiste);
+   }
  }
  let filmszene;
  if(bucht){
@@ -863,6 +1012,7 @@ window.swFilm=(()=>{
    const id=++vorgang;
    aktuell=i;groesse(false);
    if(auswahl)auswahl.value=String(i);
+   if(hoch)$('motivwahl').value=String(i);
    const f=fotos[i];
    if(filmszene){
      // Waldweg und Einfahrt gehören zur selben Anfahrt im Film.
@@ -931,7 +1081,7 @@ window.swFilm=(()=>{
    knopf.className='bildknopf';knopf.type='button';
    knopf.setAttribute('aria-haspopup','dialog');
    label(knopf,nummer(i)+' · '+alt(i)+' · '+gross);
-   nr.textContent=nummer(i)+' / '+n;knopf.append(nr);
+   nr.textContent=hoch?auswahl.options[i].text:nummer(i)+' / '+n;knopf.append(nr);
    knopf.onclick=()=>oeffnen(i);
    (mitTitel&&i===0?f.closest('.phero'):f.parentElement).append(knopf);
    return knopf;
@@ -1020,7 +1170,9 @@ window.swFilm=(()=>{
    const erstes=mitTitel?1:0;
    fotos[erstes].closest('.pm').classList.add('direkt');
    ziel.tabIndex=-1;ziel.focus({preventScroll:true});
-   aktuell=erstes;position(scrollY+ziel.getBoundingClientRect().top);
+   aktuell=erstes;
+   if(hoch)ausrichten(erstes);
+   else position(scrollY+ziel.getBoundingClientRect().top);
    merken(stelle(erstes),true);
  }
  galeriewahl.onclick=()=>galerie(true);
