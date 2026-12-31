@@ -595,6 +595,22 @@ function klimaura({t,el,block,knopf,regler,vergleich,wahl,feld,liste,lang,datum,
   {art:'system',bereich:geraete.left.parentNode,wert:()=>system+1,setzen:waehlen},
   {art:'service',bereich:el('plan'),wert:()=>system+1,setzen:waehlen}
  ]);
+ // Nur den Wechsel vom Titel zum laufenden Film sanft vergrössern.
+ const filmfeld=el('view');
+ let anlauf;
+ const beenden=()=>{clearTimeout(anlauf);filmfeld.classList.remove('klima-start')};
+ el('play').addEventListener('click',()=>{
+  if(filmfeld.closest('.compact,.ganz'))return;
+  clearTimeout(anlauf);
+  filmfeld.classList.add('klima-start');
+  anlauf=setTimeout(beenden,500);
+ },true);
+ addEventListener('resize',beenden);
+ // Beim Drehen ins Hochformat auch die zuvor gewählte Einpassung zurücknehmen.
+ matchMedia('(orientation:portrait)').addEventListener('change',e=>{
+  const taste=el('einpassen');
+  if(e.matches&&taste.getAttribute('aria-pressed')==='true')taste.click();
+ });
 }
  klimaura({t:o,el:u,block:I,knopf:K,regler:X,vergleich:ue,wahl:ce,feld:Z,
    liste:R,lang:w,datum:$,zeit:ee,aktualisiere:fn=>{O=fn},fuehrung});

@@ -475,19 +475,22 @@ function filmtermin({feld,t,sprache,tagwort,zeitwort,aenderung}){
  aktualisiere(()=>{update();fuehrung.melden('#paket-'+kombi())});
  // Die Adresse speichert nur Listenpositionen und die fiktive Beispielzeit.
  // Ein altes Ziel ohne Zusatz bleibt direkt aufrufbar.
- let mitWerten=false;
+ let mitWerten=false,letzteAdresse='';
  const entwurf={
   ergaenzen(h){
    const w=[auto.selectedIndex,art.selectedIndex,stufe,farbe].map(i=>i+1).join('');
    const ref=bezug.some(Boolean)?'~v'+(bezug[0]+1)+(bezug[1]+1):'';
-   return h+'~d'+w+'-'+term.wert()+ref;
+   letzteAdresse=h+'~d'+w+'-'+term.wert()+ref;
+   return letzteAdresse;
   },
   lesen(h){
    const [ort,rest]=h.split('~d');
    mitWerten=!!rest;
    if(rest){
     const [wert,ref]=rest.split('~v'),[wahl,tag,nr]=wert.split('-');
-    selbst=true;auto.selectedIndex=wahl[0]-1;art.selectedIndex=wahl[1]-1;
+    // Beim Drehen wird die eigene Adresse nochmals gelesen. Das ist keine Fahrzeugwahl.
+    if(h!==letzteAdresse)selbst=true;
+    auto.selectedIndex=wahl[0]-1;art.selectedIndex=wahl[1]-1;
     bezug[0]=ref?ref[0]-1:0;bezug[1]=ref?ref[1]-1:0;
     glas(wahl[2]-1);lack(wahl[3]-1);
     term.setzen(tag,nr);update();
@@ -506,11 +509,31 @@ function filmtermin({feld,t,sprache,tagwort,zeitwort,aenderung}){
    lack(n-1);update();
   }},
   {art:'paket',bereich:el('plan'),wert:kombi,setzen:n=>{
-   selbst=true;auto.selectedIndex=Math.floor(n/100)-1;art.selectedIndex=Math.floor(n/10)%10-1;
+   if(!mitWerten)selbst=true;
+   auto.selectedIndex=Math.floor(n/100)-1;art.selectedIndex=Math.floor(n/10)%10-1;
    if(art.selectedIndex===2)lack(n%10-1);else glas(n%10-1);
    update();
   }}
  ],entwurf);
+ // In WebKit kann nach dem Zurückspulen trotz Zeit null ein späteres Bild stehen bleiben.
+ // Bei Reglerstand null das zugehörige Startbild zeigen, bis der Film wieder läuft.
+ const reglerFilm=el('progress'),standbild=el('still');
+ function amAnfang(){
+  const film=el('clip');
+  film.style.opacity=film.paused&&reglerFilm.valueAsNumber===0&&standbild.complete&&standbild.naturalWidth?'0':'';
+ }
+ new MutationObserver(amAnfang).observe(reglerFilm,{attributes:true,attributeFilter:['aria-valuetext']});
+ // Auch vorgepufferte Kapitel können das Videoelement ersetzen.
+ for(const typ of ['play','pause'])document.addEventListener(typ,e=>{
+  if(e.target===el('clip'))amAnfang();
+ },true);
+ standbild.addEventListener('load',amAnfang);
+ amAnfang();
+ // Beim Drehen die Ganzansicht mit derselben Taste samt Symbol und Beschriftung beenden.
+ const einpassen=el('einpassen');
+ matchMedia('(orientation: portrait)').addEventListener('change',e=>{
+  if(e.matches&&einpassen.getAttribute('aria-pressed')==='true')einpassen.click();
+ });
 }
   folia({t:o,el:s,block:N,knopf:V,regler:ne,wahl:ie,liste:D,lang:w,datum:X,zeit:Z,
     aktualisiere:fn=>{R=fn},fahrzeug:ue,typen:de,paket:pe,fuehrung});

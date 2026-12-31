@@ -147,18 +147,21 @@ body .rechnen:hover,body .rechnen:focus-visible{color:#fff;background:#3e305e}
 body #plan #result:not(:empty){display:block;margin-top:12px;color:#823306}
 body #plan select[aria-invalid=true]{border:2px solid #9b440d}
 body .block .choices button:focus-visible,body .werkzeuge button:focus-visible,body button.rechnen:focus-visible,body #controls select:focus-visible{outline:3px solid #924100;outline-offset:3px}
-@media(max-width:760px) and (orientation:portrait){
+@media(orientation:portrait){
+ body #chapters #einpassen{display:none}
+ body .sticky #board{bottom:1px}
  body .sticky:not(.ganz)::before{content:"";position:absolute;inset:0;--umfeld:radial-gradient(ellipse 95% 55% at 26% 33%,#504560 0%,#2c263a 57%,#17141f 100%);background:var(--umfeld)}
  body .sticky:not(.ganz) #view{top:58px;height:calc(100% - 246px);overflow:hidden}
  body .sticky:not(.ganz) #view :is(img,video){top:50%;left:50%;bottom:auto;right:auto;width:122%;max-width:none;height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%);object-fit:contain}
  body .sticky:not(.ganz) #view[data-start]{background-size:122% auto}
  body .sticky:not(.ganz) .shade{background:linear-gradient(transparent 61%,#17141fde 76%)}
  body .sticky .lead{bottom:103px}
- body .sticky #step{display:block;position:absolute;left:0;bottom:101px;font-size:15px;background:#17141fee;color:#fff;border-radius:6px;padding:5px 10px;max-width:100%;font-variant-numeric:tabular-nums}
- body .sticky:not(.compact):not(.ganz) #step{display:none}
  body .sticky:not(.ganz) #view{background-color:transparent}
  body .sticky.compact:not(.ganz) .shade{background:none}
- body .sticky.ganz #view{bottom:140px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ body .sticky #step{display:block;position:absolute;left:0;bottom:101px;font-size:15px;background:#17141fee;color:#fff;border-radius:6px;padding:5px 10px;max-width:100%;font-variant-numeric:tabular-nums}
+ body .sticky:not(.compact):not(.ganz) #step{display:none}
  body #scenes .block{gap:7px}
  body .block .rechnen{padding:8px 12px}
  body .werkzeuge .values{margin:0}
@@ -173,8 +176,8 @@ body .block .choices button:focus-visible,body .werkzeuge button:focus-visible,b
 }
 
 body .block .picture.komplett{max-height:min(78svh,max(160px,100svh - 208px))}
-/* Handy hoch: Bild oben und unten weich auslaufen lassen. Das Bild ist 122 % breit, also 68.6vw hoch. */
-@media(max-width:760px) and (orientation:portrait){
+/* Hochformat: Bild oben und unten weich auslaufen lassen. Das Bild ist 122 % breit, also 68.6vw hoch. */
+@media(orientation:portrait){
  body .sticky:not(.ganz) #view{--rand:linear-gradient(transparent calc(50% - 34.3vw),#000 calc(50% - 25vw),#000 calc(50% + 24vw),transparent calc(50% + 34.3vw));-webkit-mask-image:var(--rand);mask-image:var(--rand)}
 }
 /* Schmal: Der Zähler steht frei zwischen Start und Auswahl, wie bei Klimaura. */
