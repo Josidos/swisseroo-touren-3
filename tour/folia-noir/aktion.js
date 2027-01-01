@@ -206,7 +206,7 @@
 const ee=u.map((e,t)=>V(s("chapters"),o(e.label),()=>{fuehrung.filmziel(t)}));function anteil(){
    return m>=.995&&m<1?(Math.min(999,Math.round(m*1000))/10).toFixed(1).replace('.',w===1||w===2?',':'.'):Math.round(m*100);
   }
-  function M(e){m=Math.min(1,Math.max(0,e)),f.value=1e3*m,s("counter").textContent=b(h+1)+" / "+b(u.length)+" \xB7 "+anteil()+" %";let t=u[h],i=t.stops.length?t.stops:[0,t.count-1],a=i.filter(l=>l<=Math.min(t.count-1,Math.floor(m*t.count+1e-6))).length,n=o(t.label)+" \xB7 "+b(a)+" / "+b(i.length);B===35&&(n+=" \xB7 "+b(Math.floor(m*(t.count-1)/25))+" s"),B===37&&h===0&&(n=o("Woche|Semaine|Settimana|Week")+" "+a),s("step").textContent=n,f.setAttribute("aria-valuetext",n+" \xB7 "+anteil()+" %"),$.classList.toggle("compact",v||m>.035||h>0);fuehrung.fortschritt()}function F(){if(v||r.readyState<1||!Number.isFinite(r.duration)||r.seeking)return;const e=Math.max(0,Math.min(r.duration-.025,A*r.duration));const nr=Math.floor(e*25+1e-6);
+  function M(e){m=Math.min(1,Math.max(0,e)),f.value=1e3*m,s("counter").textContent=b(h+1)+" / "+b(u.length)+" \xB7 "+anteil()+" %";let t=u[h],i=t.stops.length?t.stops:[0,t.count-1],a=i.filter(l=>l<=Math.min(t.count-1,Math.floor(m*t.count+1e-6))).length,n=o(t.label)+" \xB7 "+b(a)+" / "+b(i.length);B===35&&(n+=" \xB7 "+b(Math.floor(m*(t.count-1)/25))+" s"),B===37&&h===0&&(n=o("Woche|Semaine|Settimana|Week")+" "+a),s("step").textContent=n,f.setAttribute("aria-valuetext",n+" \xB7 "+anteil()+" %"),$.classList.toggle("compact",v||m>.035||h>0);f.style.setProperty("--filmstand",f.valueAsNumber/10+"%");fuehrung.fortschritt()}function F(){if(v||r.readyState<1||!Number.isFinite(r.duration)||r.seeking)return;const e=Math.max(0,Math.min(r.duration-.025,A*r.duration));const nr=Math.floor(e*25+1e-6);
    bildzeit(e===0?0:nr===u[h].count-1?r.duration-.025:swBuffer?(nr+.08)/25:Math.min((nr+.74)/25,Math.max(e,(nr+.04)/25)))}let zurueckgestellt=false;
   function x(e,t=0){
    if(h!==e||zurueckgestellt){
@@ -367,6 +367,22 @@ function filmtermin({feld,t,sprache,tagwort,zeitwort,aenderung}){
   const gruppe=basis?1:0;
   const name=i=>basis?farben[i]:skala[i];
   const foto=document.createElement('img');foto.loading='lazy';sz.pic.append(foto);
+  if(!basis && CSS.supports('clip-path','polygon(0 0,100% 0,100% 100%)')){
+   // Dieselbe Ansicht mit beiden Stossstangen. Die fünf Scheibentönungen bleiben Originalaufnahmen.
+   const studio=new Image();
+   studio.onload=()=>{
+    const rahmen=document.createElement('span');
+    rahmen.className='tonansicht';
+    rahmen.style.backgroundImage='url("'+studio.src+'")';
+    sz.pic.classList.add('tonweit');
+    sz.pic.append(rahmen);
+    rahmen.append(foto);
+    ganz.textContent=t('Mehr Umgebung|Voir le décor|Mostra ambiente|Show surroundings');
+   };
+   const klein=innerWidth<=760;
+   studio.onerror=()=>{studio.onerror=null;studio.src=klein?'media/v0.jpg':'klein/start0.webp'};
+   studio.src=klein?'klein/start0.webp':'media/v0.jpg';
+  }
   const leiste=document.createElement('div');leiste.className='werkzeuge';sz.right.append(leiste);
   const wert=document.createElement('output');wert.className='values';leiste.append(wert);
   let vorher=false;
